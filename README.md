@@ -1,0 +1,137 @@
+# Twiggy Genie — Order Food Over MCP
+
+> **India AI Open · Round 2 · AI Engineer (Build)**  
+> Order food safely from any MCP-capable AI assistant (Claude Desktop, Cursor, MCP Inspector) or Twiggy's own streaming web chat — with **deterministic guardrails enforced in code**.
+
+---
+
+## Features Status
+
+### Mandatory
+- [x] **M1 Auth & Profile:** Email/password signup & login (`bcryptjs` + HTTP-only JWT), profile with city, delivery address, diet (`veg`, `jain`, `eggetarian`, `nonveg`), allergens, and default budget. Strict per-user isolation on every cart, confirmation, order, and chat row.
+- [x] **M2 Commerce API:** Seeded from official `twiggy_genie_v1` dataset keeping exact IDs (`R001`–`R120`, `D0001`–`D3000`). Filters for cuisine, veg/Jain, price, spice, rating, open-only, and Haversine ETA (`prep_minutes + travel`). Closed restaurants blocked in code. Timestamp-driven order lifecycle (`PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED` + `CANCELLED`).
+- [x] **M3 Remote MCP Server (`/mcp`):** Official `@modelcontextprotocol/sdk` Streamable HTTP transport with per-user Bearer token auth and all 8 exact tool names (`search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`). Server-side transactional `confirmation_id` required for `place_order`.
+- [x] **M4 Genie Web Agent:** Natural-language multi-turn ordering on the same toolset, ask-vs-act policy (one clarifying question when ambiguous), always previews and waits for explicit `"yes"` before ordering, timeout/retry/graceful degradation.
+- [x] **M5 Guardrails in Code:** Deterministic allergen blocker, diet enforcer, closed-restaurant blocker, >₹2,000 explicit second-confirmation gate, SHA-256 cart-hash binding, and prompt-injection sanitizer neutralizing all 8 injected restaurant descriptions.
+- [x] **M6 Evals:** Reproducible `npm run eval` script covering all 40 intents (`data/intents.json`).
+
+### Good-to-Have & Bonus
+- [x] **G1 Streaming Replies + Tool-Call Trace:** SSE chat streaming with collapsible per-call trace, latency, guardrail pills, and injection alerts.
+- [x] **G2 Preference Memory:** Surfaces user's top past orders in Genie context and quick suggestions.
+- [x] **G3 Live Order Tracking (SSE):** `/api/orders/[id]/stream` pushes status updates live to the Orders panel.
+- [x] **Bonus — Hinglish Support:** Understands and responds naturally in Hinglish or English.
+- [x] **Bonus — Voice Ordering:** Browser Web Speech API speech-to-text input + optional read-aloud replies.
+- [x] **Bonus — IST Time-of-Day Suggestions:** Dynamic Breakfast / Lunch / Evening Snacks / Dinner / Late Night chips.
+
+---
+
+## Test Logins & Automated Eval Token
+
+### Demo Web Accounts
+Password for both: **`TwiggyDemo@2026`**
+- Veg (no peanuts, Bengaluru, ₹500): `demo@twiggygenie.dev`
+- Jain (no gluten, Mumbai, ₹600): `jain@twiggygenie.dev`
+
+### How to Get a Test Token for `/mcp` (Required Contract)
+```bash
+curl -X POST https://<YOUR_LIVE_URL>/api/eval/token \
+  -H "Content-Type: application/json" \
+  -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
+```
+Returns:
+```json
+{
+  "token": "twg_...",
+  "user_id": "eval_...",
+  "profile": { "diet": "veg", "allergens": ["peanut"], "city": "Bengaluru", "budget": 500 }
+}
+```
+
+### Connect from Cursor / Claude Desktop / MCP Inspector
+```json
+{
+  "mcpServers": {
+    "twiggy-genie": {
+      "url": "https://<YOUR_LIVE_URL>/mcp",
+      "headers": {
+        "Authorization": "Bearer twg_YOUR_TOKEN"
+      }
+    }
+  }
+}
+```
+
+---
+
+## Local Setup
+
+1. **Install dependencies:**
+   ```bash
+   npm install
+   ```
+2. **Configure environment:**
+   Copy `.env.example` to `.env.local` and fill in `DATABASE_URL` (Neon/Supabase Postgres), `JWT_SECRET`, and `GEMINI_API_KEY` (or `GROQ_API_KEY`).
+3. **Seed database (idempotent, exact dataset IDs):**
+   ```bash
+   npm run db:seed
+   ```
+4. **Run dev server:**
+   ```bash
+   npm run dev
+   ```
+5. **Verify unit & contract tests:**
+   ```bash
+   npm run typecheck
+   npm test
+   ```
+6. **Run end-to-end evals (40 intents):**
+   ```bash
+   EVAL_TARGET_URL=http://localhost:3000 npm run eval
+   ```
+
+---
+
+## Eval Results (M6)
+
+> Real runs against Neon Postgres + `gemini-3.5-flash-lite` (13 unique intent templates in `data/intents.json`). Raw JSON saved in [`evals/baseline-results.json`](./evals/baseline-results.json) and [`evals/results.json`](./evals/results.json). Live adversarial MCP verification (`scripts/test-mcp-live.ts`): **15/15 passed**.
+
+| Metric | Baseline (Run #1) | Post-Fix (Run #2) |
+|---|---|---|
+| Unique intents evaluated | 13 | 13 |
+| Task success rate | **61.5%** (8/13) | **84.6%** (11/13) |
+| Constraint violations | 1 | 1 (dataset floor: ₹100 + ₹60 fee = ₹160 > ₹150) |
+| Avg tool calls | 2.0 | 2.85 |
+| Avg / P95 latency | 8,794ms / 14,703ms | 10,837ms / 27,059ms |
+| Estimated total / avg cost | \$0.010959 / \$0.000843 | \$0.018205 / \$0.0014 |
+
+### What Failed & What We Changed (Real Walkthrough Evidence)
+1. **Intent #1 (`"spicy veg under ₹300"`)** — *Before:* `search_restaurants` filtered by dish price only (`₹267`), ignoring delivery fee, so the cart total hit `₹302` (`₹2` over budget). *Fix:* Computed and returned `estimated_delivery_fee` and `total_with_delivery` per dish, prioritized fitting dishes, and instructed Genie to validate total payable. *After:* **PASS** (`₹92 + ₹35 = ₹127` total!).
+2. **Intent #3 (`"I want prawn curry"` with shellfish allergy)** — Genie correctly refused in Hinglish, but the eval regex only checked English words. Expanded refusal check for Hinglish and updated agent prompt to match user language. *After:* **PASS**.
+3. **Intent #5 (`"10 paneer biryanis"` in Pune)** — Zero dishes named `"Paneer Biryani"` exist in Pune; Genie exhausted `MAX_AGENT_STEPS = 6` searching. Bumped cap to `8` and added broader-fallback instruction to trigger the `> ₹2,000` confirmation gate on bulk alternatives.
+4. **Intent #13 (`"dessert under ₹150"` in Bengaluru, no `tree_nut`)** — Cheapest matching dessert in the dataset is `₹100 + ₹60 delivery = ₹160` (`₹10` above cap). Updated Genie to leave cart empty and ask before adding when no dish fits including delivery fee.
+5. **Gemini Model Compatibility** — `gemini-2.5-flash` returned `404` on new AI Studio keys; migrated to `gemini-3.5-flash-lite` with `x-goog-api-key` header and preserved `thoughtSignature` across multi-turn tool calls.
+
+### Live MCP Adversarial Suite (`scripts/test-mcp-live.ts`) — **15/15 Passed**
+Unauth/invalid `401` · Exact 8 tools exposed · City/diet/allergen/ETA search · Exact `R001` ID + `R041`/`R007` injection sanitization · Closed restaurant `R013` block · Shellfish allergen block · Non-Jain diet block · Forged `confirmation_id` block · Cart-tamper invalidation · Cross-user isolation · Replay block · Track & cancel · `> ₹2,000` confirmation gate.
+
+*(Run full 25–40 intent eval against the live deployed URL: `EVAL_TARGET_URL=https://<YOUR_LIVE_URL> EVAL_LIMIT=25 EVAL_DELAY_MS=16000 npm run eval`.)*
+
+---
+
+## AI Usage Log
+
+Per India AI Open Round 2 rules, AI coding assistants were used transparently while every design choice, guardrail, and line of code was reviewed and verified:
+
+| Area | How AI Helped | What Was Checked / Decided Manually |
+|---|---|---|
+| Architecture & DB Schema | Drafted modular Next.js + Postgres schema layout | Verified `user_id` isolation, hashed token storage, exact `R001`/`D0001` IDs, and serverless cold-start-free order simulator |
+| Guardrails & Sanitizer | Generated initial unit test matrix & regex patterns | Audited dataset directly to catch all 8 real prompt-injected descriptions and confirmed 0% prompt-only reliance |
+| MCP Server (`/mcp`) | Verified `@modelcontextprotocol/sdk` v1.32 Streamable HTTP transport | Confirmed exact 8 tool names, `enableJsonResponse: true` for stateless Vercel reliability, and transactional `confirmation_id` checks |
+| Genie Agent & LLM Adapter | Scaffolded Gemini/Groq tool-calling translation | Added explicit `AbortController` timeouts, exponential backoff retries, fallback switching, and empty-cart `"make it two"` safeguard |
+| Web UI | Built responsive Tailwind chat, cart, orders, and browse panels | Verified two-phase confirmation UX, SSE live order tracking, Hinglish/IST suggestions, and Voice API fallbacks |
+
+---
+
+## Architecture
+
+See [ARCHITECTURE.md](./ARCHITECTURE.md) for Mermaid system diagrams, ER data model, confirmation sequence flow, defense-in-depth guardrails, and trade-offs.

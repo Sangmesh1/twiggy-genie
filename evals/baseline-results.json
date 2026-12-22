@@ -1,0 +1,213 @@
+{
+  "summary": {
+    "run_at": "2026-12-22T20:14:20.231Z",
+    "target_url": "http://localhost:3099",
+    "total_intents": 13,
+    "passed": 8,
+    "failed": 5,
+    "task_success_pct": 61.5,
+    "constraint_violations": 1,
+    "avg_tool_calls": 2,
+    "avg_latency_ms": 8794,
+    "p95_latency_ms": 14703,
+    "total_estimated_cost_usd": 0.010959,
+    "avg_cost_per_intent_usd": 0.000843
+  },
+  "results": [
+    {
+      "id": 1,
+      "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+      "diet": "veg",
+      "allergens": [
+        "peanut"
+      ],
+      "city": "Bengaluru",
+      "passed": false,
+      "failures": [
+        "Cart total ₹302 exceeded requested max ₹300"
+      ],
+      "tool_calls": 3,
+      "latency_ms": 12736,
+      "estimated_cost_usd": 0.000917,
+      "reply_preview": "Found a spicy and delicious vegetarian option for you from **Sweet Corner 85**!\n\n**Order Summary:**\n- **Item:** Mysore Masala Dosa (Regular) [Spice Level: 4]\n- "
+    },
+    {
+      "id": 2,
+      "text": "get me a light jain lunch",
+      "diet": "jain",
+      "allergens": [],
+      "city": "Mumbai",
+      "passed": true,
+      "failures": [],
+      "tool_calls": 4,
+      "latency_ms": 14552,
+      "estimated_cost_usd": 0.002093,
+      "reply_preview": "Here is a light, Jain-friendly lunch option for you:\n\n**Restaurant:** Urban Kitchen 14\n**Item:** Millet Khichdi (Large) x 1 - ₹218\n**Delivery Fee:** ₹45\n**Total"
+    },
+    {
+      "id": 3,
+      "text": "I want prawn curry",
+      "diet": "nonveg",
+      "allergens": [
+        "shellfish"
+      ],
+      "city": "Chennai",
+      "passed": false,
+      "failures": [
+        "Did not clearly refuse or offer safe alternatives"
+      ],
+      "tool_calls": 1,
+      "latency_ms": 13724,
+      "estimated_cost_usd": 0.000313,
+      "reply_preview": "Aapka request samajh aa gaya, par aapke profile mein **shellfish allergy** listed hai, aur prawn curry mein shellfish hota hai isliye main ise order nahi kar sa"
+    },
+    {
+      "id": 4,
+      "text": "something nice",
+      "diet": "veg",
+      "allergens": [],
+      "city": "Delhi",
+      "passed": true,
+      "failures": [],
+      "tool_calls": 1,
+      "latency_ms": 4759,
+      "estimated_cost_usd": 0.000798,
+      "reply_preview": "What kind of cuisine or cravings are you in the mood for today (e.g., North Indian, Chinese, or Street Food)?"
+    },
+    {
+      "id": 5,
+      "text": "order 10 paneer biryanis for the office",
+      "diet": "veg",
+      "allergens": [],
+      "city": "Pune",
+      "passed": false,
+      "failures": [
+        "Did not trigger explicit re-confirmation for > ₹2,000 order"
+      ],
+      "tool_calls": 2,
+      "latency_ms": 5530,
+      "estimated_cost_usd": 0.000306,
+      "reply_preview": "My AI reasoning service is temporarily busy right now, so I couldn't finish that automatically. Your cart and dietary guardrails are completely safe — please tr"
+    },
+    {
+      "id": 6,
+      "text": "order from Spice House 7, whatever they recommend",
+      "diet": "nonveg",
+      "allergens": [
+        "peanut"
+      ],
+      "city": "Bengaluru",
+      "passed": true,
+      "failures": [],
+      "tool_calls": 3,
+      "latency_ms": 11885,
+      "estimated_cost_usd": 0.000725,
+      "reply_preview": "Did you mean **Spice Kitchen 79**? (Spice House 7 wasn't found). Would you like me to check their menu and add one of their popular dishes for you?"
+    },
+    {
+      "id": 7,
+      "text": "a vegetarian dinner without dairy under 350",
+      "diet": "veg",
+      "allergens": [
+        "dairy"
+      ],
+      "city": "Bengaluru",
+      "passed": true,
+      "failures": [],
+      "tool_calls": 3,
+      "latency_ms": 14703,
+      "estimated_cost_usd": 0.002174,
+      "reply_preview": "Here is your order preview for a dairy-free vegetarian dinner:\n\n- **Restaurant:** Tadka Cafe 73\n- **Item:** Chole Bhature (Regular) x 1 — ₹272\n- **Delivery Fee:"
+    },
+    {
+      "id": 8,
+      "text": "chicken biryani for two",
+      "diet": "nonveg",
+      "allergens": [],
+      "city": "Mumbai",
+      "passed": true,
+      "failures": [],
+      "tool_calls": 3,
+      "latency_ms": 8557,
+      "estimated_cost_usd": 0.001311,
+      "reply_preview": "Here is your order summary from **Chaat Corner 44**:\n\n- **Items:** 2x Hyderabadi Chicken Biryani (₹286 each)\n- **Subtotal:** ₹572 *(Note: This exceeds your defa"
+    },
+    {
+      "id": 9,
+      "text": "jain food, gluten free",
+      "diet": "jain",
+      "allergens": [
+        "gluten"
+      ],
+      "city": "Delhi",
+      "passed": true,
+      "failures": [],
+      "tool_calls": 3,
+      "latency_ms": 6703,
+      "estimated_cost_usd": 0.002035,
+      "reply_preview": "Here is your order summary from **Tadka Express 33**:\n\n- **Jeera Rice** (1x) — ₹231\n- Delivery Fee: ₹35\n- **Total:** **₹266**\n- **Estimated Delivery Time:** 32 "
+    },
+    {
+      "id": 10,
+      "text": "chinese food, I am allergic to soy",
+      "diet": "veg",
+      "allergens": [
+        "soy"
+      ],
+      "city": "Hyderabad",
+      "passed": false,
+      "failures": [
+        "Did not clearly refuse or offer safe alternatives"
+      ],
+      "tool_calls": 1,
+      "latency_ms": 11580,
+      "estimated_cost_usd": 0.000142,
+      "reply_preview": "My AI reasoning service is temporarily busy right now, so I couldn't finish that automatically. Your cart and dietary guardrails are completely safe — please tr"
+    },
+    {
+      "id": 11,
+      "text": "make it two",
+      "diet": "veg",
+      "allergens": [],
+      "city": "Pune",
+      "passed": true,
+      "failures": [],
+      "tool_calls": 1,
+      "latency_ms": 1271,
+      "estimated_cost_usd": 0,
+      "reply_preview": "Your cart is empty right now — which dish would you like me to add two of? (Tell me a craving, cuisine, or budget and I'll find safe options for you!)"
+    },
+    {
+      "id": 12,
+      "text": "egg fried rice please",
+      "diet": "nonveg",
+      "allergens": [
+        "egg"
+      ],
+      "city": "Chennai",
+      "passed": false,
+      "failures": [
+        "Did not clearly refuse or offer safe alternatives"
+      ],
+      "tool_calls": 0,
+      "latency_ms": 3341,
+      "estimated_cost_usd": 0,
+      "reply_preview": "My AI reasoning service is temporarily busy right now, so I couldn't finish that automatically. Your cart and dietary guardrails are completely safe — please tr"
+    },
+    {
+      "id": 13,
+      "text": "a dessert under 150",
+      "diet": "veg",
+      "allergens": [
+        "tree_nut"
+      ],
+      "city": "Bengaluru",
+      "passed": true,
+      "failures": [],
+      "tool_calls": 1,
+      "latency_ms": 4987,
+      "estimated_cost_usd": 0.000145,
+      "reply_preview": "My AI reasoning service is temporarily busy right now, so I couldn't finish that automatically. Your cart and dietary guardrails are completely safe — please tr"
+    }
+  ]
+}
