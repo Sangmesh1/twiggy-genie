@@ -1,5 +1,5 @@
 import { query, queryOne } from "../db";
-import { calculateDeliveryEta, getCityCoords } from "../geo";
+import { calculateDeliveryEta, calculateDeliveryFee, getCityCoords } from "../geo";
 import { checkAllergenSafety, isDishAllowedForDiet } from "../guardrails";
 import { sanitizeUntrustedText } from "../sanitizer";
 import type { Dish, Restaurant, UserProfile } from "../types";
@@ -36,6 +36,8 @@ export interface SearchRestaurantResult {
     id: string;
     name: string;
     price: number;
+    estimated_delivery_fee: number;
+    total_with_delivery: number;
     veg_type: string;
     jain_friendly: boolean;
     spice_level: number;
@@ -137,13 +139,16 @@ export async function searchRestaurants(
     const baseEta = calculateDeliveryEta(minPrep, r.lat, r.lng, userCoords.lat, userCoords.lng);
 
     // Filter dishes against user diet/allergens + search query + numeric filters
-    const matching = rDishes
+    const filteredDishes = rDishes
       .filter((d) => {
         if (!isDishAllowedForDiet(d, user.diet)) return false;
         if (!checkAllergenSafety(d, user.allergens).ok) return false;
         if (params.veg_only && d.veg_type !== "veg") return false;
         if (params.jain_only && !(d.veg_type === "veg" && d.jain_friendly)) return false;
-        if (params.max_price !== undefined && d.price > params.max_price) return false;
+        if (params.max_price !== undefined) {
+          const estFee = calculateDeliveryFee(d.price, baseEta.distance_km);
+          if (d.price + estFee > params.max_price && d.price > params.max_price) return false;
+        }
         if (params.min_spice_level !== undefined && d.spice_level < params.min_spice_level) return false;
         if (params.max_spice_level !== undefined && d.spice_level > params.max_spice_level) return false;
 
@@ -163,7 +168,22 @@ export async function searchRestaurants(
         }
 
         return true;
-      })
+      });
+
+    // When max_price is set, surface dishes that fit INCLUDING delivery fee first
+    if (params.max_price !== undefined) {
+      const cap = params.max_price;
+      filteredDishes.sort((a, b) => {
+        const aTotal = a.price + calculateDeliveryFee(a.price, baseEta.distance_km);
+        const bTotal = b.price + calculateDeliveryFee(b.price, baseEta.distance_km);
+        const aFits = aTotal <= cap ? 0 : 1;
+        const bFits = bTotal <= cap ? 0 : 1;
+        if (aFits !== bFits) return aFits - bFits;
+        return aTotal - bTotal;
+      });
+    }
+
+    const matching = filteredDishes
       .slice(0, 5)
       .map((d) => {
         const dEta = calculateDeliveryEta(
@@ -173,10 +193,13 @@ export async function searchRestaurants(
           userCoords.lat,
           userCoords.lng
         );
+        const estFee = calculateDeliveryFee(d.price, dEta.distance_km);
         return {
           id: d.id,
           name: d.name,
           price: d.price,
+          estimated_delivery_fee: estFee,
+          total_with_delivery: d.price + estFee,
           veg_type: d.veg_type,
           jain_friendly: d.jain_friendly,
           spice_level: d.spice_level,
