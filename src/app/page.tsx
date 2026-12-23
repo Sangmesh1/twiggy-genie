@@ -11,7 +11,6 @@ import {
   Send,
   ShieldCheck,
   ShoppingBag,
-  Sparkles,
   Store,
   Trash2,
   User,
@@ -326,9 +325,13 @@ export default function HomePage() {
       <header className="sticky top-0 z-30 border-b border-[#e7e2da] bg-white/90 backdrop-blur-md">
         <div className="mx-auto max-w-7xl px-4 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-[#fc8019] to-[#ea580c] flex items-center justify-center text-white shadow-sm">
-              <Sparkles className="h-5 w-5" />
-            </div>
+            <img
+              src="/logo.png"
+              alt="Twiggy Genie"
+              width={36}
+              height={36}
+              className="h-9 w-9 rounded-xl shadow-sm"
+            />
             <div className="leading-tight">
               <h1 className="font-extrabold text-slate-900 tracking-tight text-base">
                 Twiggy <span className="text-[#fc8019]">Genie</span>
@@ -431,9 +434,13 @@ export default function HomePage() {
           <div className="flex-1 overflow-y-auto p-4 space-y-4">
             {messages.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center text-center max-w-lg mx-auto py-6">
-                <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-[#fc8019] to-[#ea580c] text-white flex items-center justify-center shadow-md mb-4">
-                  <Sparkles className="h-7 w-7" />
-                </div>
+                <img
+                  src="/logo.png"
+                  alt="Twiggy Genie"
+                  width={64}
+                  height={64}
+                  className="h-16 w-16 rounded-2xl shadow-md mb-4"
+                />
                 <span className="rounded-full bg-orange-50 border border-orange-200 text-orange-700 px-3 py-0.5 text-[11px] font-semibold mb-2">
                   {suggestionData.slot} · IST
                 </span>
