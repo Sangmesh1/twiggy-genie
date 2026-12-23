@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Loader2, ShieldCheck, X } from "lucide-react";
+import { AlertTriangle, Loader2, ShieldCheck, Trash2, X } from "lucide-react";
 import { ALLERGENS, CITIES, DIET_TYPES, type DietType, type UserProfile } from "@/lib/types";
 
 interface ProfileModalProps {
@@ -9,9 +9,10 @@ interface ProfileModalProps {
   user: UserProfile | null;
   onClose: () => void;
   onSaved: (user: UserProfile) => void;
+  onDeleted: () => void;
 }
 
-export function ProfileModal({ open, user, onClose, onSaved }: ProfileModalProps) {
+export function ProfileModal({ open, user, onClose, onSaved, onDeleted }: ProfileModalProps) {
   const [name, setName] = useState("");
   const [address, setAddress] = useState("");
   const [city, setCity] = useState("Bengaluru");
@@ -19,6 +20,8 @@ export function ProfileModal({ open, user, onClose, onSaved }: ProfileModalProps
   const [allergens, setAllergens] = useState<string[]>([]);
   const [budget, setBudget] = useState(500);
   const [saving, setSaving] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -29,10 +32,36 @@ export function ProfileModal({ open, user, onClose, onSaved }: ProfileModalProps
       setDiet(user.diet);
       setAllergens(user.allergens ?? []);
       setBudget(user.budget);
+      setConfirmDelete(false);
+      setError("");
     }
   }, [user, open]);
 
   if (!open || !user) return null;
+
+  const isDemoAccount =
+    user.email.toLowerCase() === "demo@twiggygenie.dev" ||
+    user.email.toLowerCase() === "jain@twiggygenie.dev";
+
+  async function handleDeleteAccount() {
+    setDeleting(true);
+    setError("");
+    try {
+      const res = await fetch("/api/profile", { method: "DELETE" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.error || "Could not delete account.");
+        setConfirmDelete(false);
+        return;
+      }
+      onDeleted();
+      onClose();
+    } catch {
+      setError("Network error while deleting account.");
+    } finally {
+      setDeleting(false);
+    }
+  }
 
   const toggleAllergen = (a: string) => {
     setAllergens((prev) =>
@@ -66,7 +95,7 @@ export function ProfileModal({ open, user, onClose, onSaved }: ProfileModalProps
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border border-[#e7e2da]">
+      <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl border border-[#e7e2da]">
         <div className="flex items-center justify-between mb-4">
           <div>
             <h2 className="text-lg font-bold text-slate-900">Your Profile & Safety Rules</h2>
@@ -185,6 +214,57 @@ export function ProfileModal({ open, user, onClose, onSaved }: ProfileModalProps
             Save Preferences
           </button>
         </form>
+
+        {/* Danger Zone: Permanent Account Deletion */}
+        <div className="mt-5 pt-4 border-t border-slate-100">
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-red-600 flex items-center gap-1">
+              <AlertTriangle className="h-3.5 w-3.5" />
+              Danger Zone
+            </span>
+          </div>
+          {isDemoAccount ? (
+            <p className="text-[11px] text-slate-500 rounded-xl bg-slate-50 border border-slate-200 px-3 py-2">
+              Shared demo account cannot be deleted. Sign up with your own email to test permanent
+              account deletion.
+            </p>
+          ) : !confirmDelete ? (
+            <button
+              type="button"
+              onClick={() => setConfirmDelete(true)}
+              className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-red-200 bg-red-50/70 hover:bg-red-100 text-red-700 font-semibold py-2 text-xs transition"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              Delete My Account
+            </button>
+          ) : (
+            <div className="rounded-xl border border-red-300 bg-red-50 p-3 space-y-2.5">
+              <p className="text-[11px] text-red-800 leading-relaxed">
+                This permanently deletes your profile, saved cart, MCP tokens, chat history, and
+                orders. This action cannot be undone.
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  disabled={deleting}
+                  onClick={() => setConfirmDelete(false)}
+                  className="rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold py-1.5 text-xs"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={deleting}
+                  onClick={handleDeleteAccount}
+                  className="inline-flex items-center justify-center gap-1 rounded-lg bg-red-600 hover:bg-red-700 text-white font-semibold py-1.5 text-xs disabled:opacity-60"
+                >
+                  {deleting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                  Confirm Delete
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

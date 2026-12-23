@@ -21,6 +21,7 @@ import {
 import { AuthModal } from "@/components/AuthModal";
 import { BrowsePanel } from "@/components/BrowsePanel";
 import { CartPanel } from "@/components/CartPanel";
+import { ChatMarkdown } from "@/components/ChatMarkdown";
 import { McpModal } from "@/components/McpModal";
 import { OrdersPanel } from "@/components/OrdersPanel";
 import { ProfileModal } from "@/components/ProfileModal";
@@ -445,14 +446,24 @@ export default function HomePage() {
                   blocks prompt injections, and always previews before ordering.
                 </p>
 
+                <div className="mb-4 flex flex-wrap items-center justify-center gap-1.5 text-[10px] font-semibold text-slate-500">
+                  <span className="rounded-full bg-slate-100 px-2.5 py-0.5">120 Restaurants</span>
+                  <span className="rounded-full bg-slate-100 px-2.5 py-0.5">3,000 Dishes</span>
+                  <span className="rounded-full bg-slate-100 px-2.5 py-0.5">6 Cities</span>
+                  <span className="rounded-full bg-orange-50 text-orange-700 border border-orange-200 px-2.5 py-0.5">
+                    8 MCP Tools
+                  </span>
+                </div>
+
                 <div className="w-full space-y-2">
                   {suggestionData.prompts.map((p) => (
                     <button
                       key={p}
                       onClick={() => sendMessage(p)}
-                      className="w-full text-left rounded-xl border border-[#e7e2da] bg-[#faf8f5] hover:bg-orange-50 hover:border-orange-300 px-4 py-2.5 text-xs font-medium text-slate-700 transition"
+                      className="w-full text-left rounded-xl border border-[#e7e2da] bg-[#faf8f5] hover:bg-orange-50 hover:border-orange-300 hover:shadow-xs px-4 py-2.5 text-xs font-medium text-slate-700 transition flex items-center justify-between gap-2 group"
                     >
-                      &ldquo;{p}&rdquo;
+                      <span>&ldquo;{p}&rdquo;</span>
+                      <span className="text-orange-400 group-hover:translate-x-0.5 transition">→</span>
                     </button>
                   ))}
                 </div>
@@ -467,38 +478,104 @@ export default function HomePage() {
                 )}
               </div>
             ) : (
-              messages.map((m) => (
-                <div
-                  key={m.id}
-                  className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
-                >
-                  <div className={`max-w-[85%] ${m.role === "user" ? "items-end" : "items-start"}`}>
+              messages.map((m, idx) => {
+                const isLastAssistant =
+                  m.role === "assistant" && idx === messages.length - 1 && !sending;
+                const asksConfirm =
+                  isLastAssistant &&
+                  (m.tool_trace?.some((t) => t.tool === "preview_order" && t.ok) ||
+                    /would you like me to (go ahead|place)|confirm.*order|order place kar/i.test(
+                      m.content
+                    ));
+                const needsHighValueReconfirm =
+                  asksConfirm &&
+                  m.tool_trace?.some(
+                    (t) => t.guardrail_triggered === "HIGH_VALUE_WARNING"
+                  );
+
+                return (
+                  <div
+                    key={m.id}
+                    className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
+                  >
                     <div
-                      className={`rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap ${
-                        m.role === "user"
-                          ? "bg-[#fc8019] text-white rounded-br-sm"
-                          : "bg-slate-100 text-slate-900 rounded-bl-sm"
-                      }`}
+                      className={`max-w-[85%] ${m.role === "user" ? "items-end" : "items-start"}`}
                     >
-                      {m.content || (
-                        <span className="inline-flex items-center gap-1.5 text-slate-500 text-xs">
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                          Thinking & calling tools...
-                        </span>
+                      <div
+                        className={`rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
+                          m.role === "user"
+                            ? "bg-gradient-to-br from-[#fc8019] to-[#ea580c] text-white rounded-br-sm shadow-xs whitespace-pre-wrap"
+                            : "bg-slate-100/90 border border-slate-200/70 text-slate-900 rounded-bl-sm"
+                        }`}
+                      >
+                        {m.content ? (
+                          m.role === "assistant" ? (
+                            <ChatMarkdown content={m.content} />
+                          ) : (
+                            m.content
+                          )
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5 text-slate-500 text-xs">
+                            <Loader2 className="h-3.5 w-3.5 animate-spin text-[#fc8019]" />
+                            Thinking &amp; calling tools...
+                          </span>
+                        )}
+                      </div>
+
+                      {asksConfirm && (
+                        <div className="mt-2 flex flex-wrap gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              sendMessage(
+                                needsHighValueReconfirm
+                                  ? "Yes, I explicitly re-confirm this high-value order. Please place it now."
+                                  : "Yes, please confirm and place this order."
+                              )
+                            }
+                            className="rounded-full bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1 text-[11px] font-semibold shadow-xs transition"
+                          >
+                            {needsHighValueReconfirm
+                              ? "✅ Yes, confirm high-value order"
+                              : "✅ Yes, place order"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => sendMessage("Make it two")}
+                            className="rounded-full border border-slate-200 bg-white hover:bg-orange-50 hover:border-orange-300 text-slate-700 px-3 py-1 text-[11px] font-medium transition"
+                          >
+                            ➕ Make it two
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => sendMessage("Show me another safe option")}
+                            className="rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 px-3 py-1 text-[11px] font-medium transition"
+                          >
+                            🔄 Change dish
+                          </button>
+                        </div>
+                      )}
+
+                      {m.role === "assistant" && m.tool_trace && m.tool_trace.length > 0 && (
+                        <ToolTrace trace={m.tool_trace} />
                       )}
                     </div>
-                    {m.role === "assistant" && m.tool_trace && m.tool_trace.length > 0 && (
-                      <ToolTrace trace={m.tool_trace} />
-                    )}
                   </div>
-                </div>
-              ))
+                );
+              })
             )}
 
             {sending && liveTrace.length > 0 && (
-              <div className="text-[11px] text-slate-500 flex items-center gap-1.5 pl-1">
-                <Loader2 className="h-3 w-3 animate-spin text-orange-500" />
-                Running <code className="font-mono text-orange-600">{liveTrace[liveTrace.length - 1].tool}</code>...
+              <div className="rounded-xl border border-orange-200 bg-orange-50/70 px-3 py-2 text-[11px] text-slate-700 space-y-1 max-w-sm">
+                {liveTrace.map((t, i) => (
+                  <div key={i} className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold text-orange-700">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                      {t.tool}
+                    </span>
+                    <span className="text-[10px] text-slate-500">{t.duration_ms}ms</span>
+                  </div>
+                ))}
               </div>
             )}
             <div ref={messagesEndRef} />
@@ -639,6 +716,12 @@ export default function HomePage() {
         onSaved={(u) => {
           setUser(u);
           refreshCart();
+          loadSuggestions();
+        }}
+        onDeleted={() => {
+          setUser(null);
+          setCart(EMPTY_CART);
+          setMessages([]);
           loadSuggestions();
         }}
       />

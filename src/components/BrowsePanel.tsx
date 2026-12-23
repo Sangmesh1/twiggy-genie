@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Clock, Loader2, Plus, Search, ShieldAlert, Star } from "lucide-react";
+import { Clock, Flame, Loader2, Plus, Search, ShieldAlert, Star } from "lucide-react";
 import { CITIES, CUISINES } from "@/lib/types";
 import type { SearchRestaurantResult } from "@/lib/services/commerce";
 
@@ -20,6 +20,7 @@ export function BrowsePanel({
 }: BrowsePanelProps) {
   const [city, setCity] = useState(defaultCity);
   const [cuisine, setCuisine] = useState("");
+  const [openOnly, setOpenOnly] = useState(false);
   const [search, setSearch] = useState("");
   const [restaurants, setRestaurants] = useState<SearchRestaurantResult[]>([]);
   const [loading, setLoading] = useState(false);
@@ -35,6 +36,7 @@ export function BrowsePanel({
     try {
       const sp = new URLSearchParams({ city, limit: "15" });
       if (cuisine) sp.set("cuisine", cuisine);
+      if (openOnly) sp.set("open_only", "true");
       if (search.trim()) sp.set("query", search.trim());
       const res = await fetch(`/api/restaurants?${sp.toString()}`);
       if (res.ok) {
@@ -50,7 +52,7 @@ export function BrowsePanel({
     const timer = setTimeout(loadRestaurants, 220);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [city, cuisine, search]);
+  }, [city, cuisine, openOnly, search]);
 
   async function handleAdd(dishId: string, dishName: string) {
     if (!isLoggedIn) {
@@ -115,6 +117,22 @@ export function BrowsePanel({
             ))}
           </select>
         </div>
+        <div className="flex items-center justify-between pt-0.5">
+          <button
+            type="button"
+            onClick={() => setOpenOnly((v) => !v)}
+            className={`rounded-full px-2.5 py-1 text-[10px] font-semibold border transition ${
+              openOnly
+                ? "bg-emerald-50 border-emerald-300 text-emerald-700"
+                : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100"
+            }`}
+          >
+            {openOnly ? "✓ Open now only" : "Open now filter"}
+          </button>
+          <span className="text-[10px] text-slate-400">
+            {restaurants.length} shown
+          </span>
+        </div>
       </div>
 
       {toast && (
@@ -146,7 +164,7 @@ export function BrowsePanel({
           restaurants.map((r) => (
             <div
               key={r.id}
-              className="rounded-xl border border-slate-200 bg-white p-3 space-y-2"
+              className="rounded-xl border border-[#e7e2da] bg-white p-3 space-y-2 shadow-2xs hover:shadow-md hover:border-orange-200 transition"
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
@@ -190,19 +208,53 @@ export function BrowsePanel({
                 {r.matching_dishes.slice(0, 3).map((d) => (
                   <div
                     key={d.id}
-                    className="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-2 py-1.5"
+                    className="flex items-center justify-between gap-2 rounded-lg bg-[#faf8f5] border border-slate-100 px-2.5 py-2 hover:border-orange-200 transition"
                   >
                     <div className="min-w-0">
-                      <p className="text-[11px] font-medium text-slate-800 truncate">{d.name}</p>
-                      <p className="text-[10px] text-slate-500">
-                        ₹{d.price} · Spice {d.spice_level}/5
-                        {d.jain_friendly ? " · Jain" : ""}
+                      <div className="flex items-center gap-1.5">
+                        <span
+                          className={`h-2.5 w-2.5 rounded-xs border shrink-0 flex items-center justify-center ${
+                            d.veg_type === "veg"
+                              ? "border-emerald-600"
+                              : d.veg_type === "egg"
+                              ? "border-amber-500"
+                              : "border-red-600"
+                          }`}
+                        >
+                          <span
+                            className={`h-1.5 w-1.5 rounded-full ${
+                              d.veg_type === "veg"
+                                ? "bg-emerald-600"
+                                : d.veg_type === "egg"
+                                ? "bg-amber-500"
+                                : "bg-red-600"
+                            }`}
+                          />
+                        </span>
+                        <p className="text-[11px] font-semibold text-slate-900 truncate">
+                          {d.name}
+                        </p>
+                      </div>
+                      <p className="text-[10px] text-slate-500 flex items-center flex-wrap gap-1.5 mt-0.5">
+                        <span className="font-semibold text-slate-800">₹{d.price}</span>
+                        {d.jain_friendly && (
+                          <span className="rounded bg-amber-100 text-amber-800 px-1 py-0.2 font-semibold">
+                            Jain
+                          </span>
+                        )}
+                        {d.spice_level >= 3 && (
+                          <span className="inline-flex items-center gap-0.5 text-red-600 font-medium">
+                            <Flame className="h-2.5 w-2.5" />
+                            {d.spice_level}/5
+                          </span>
+                        )}
+                        {d.eta_minutes ? <span>· {d.eta_minutes}m</span> : null}
                       </p>
                     </div>
                     <button
                       onClick={() => handleAdd(d.id, d.name)}
                       disabled={addingId === d.id || !r.is_open}
-                      className="inline-flex items-center gap-0.5 rounded-lg bg-white border border-orange-300 text-orange-600 hover:bg-orange-50 px-2 py-1 text-[10px] font-semibold shrink-0 disabled:opacity-40"
+                      className="inline-flex items-center gap-0.5 rounded-lg bg-white border border-orange-300 text-orange-600 hover:bg-[#fc8019] hover:text-white hover:border-[#fc8019] px-2.5 py-1 text-[10px] font-bold shrink-0 transition disabled:opacity-40"
                     >
                       {addingId === d.id ? (
                         <Loader2 className="h-3 w-3 animate-spin" />

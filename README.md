@@ -1,6 +1,7 @@
 # Twiggy Genie — Order Food Over MCP
 
 > **India AI Open · Round 2 · AI Engineer (Build)**  
+> **Live App:** https://twiggy-genie-sangmesh1.vercel.app · **MCP Endpoint:** `https://twiggy-genie-sangmesh1.vercel.app/mcp`  
 > Order food safely from any MCP-capable AI assistant (Claude Desktop, Cursor, MCP Inspector) or Twiggy's own streaming web chat — with **deterministic guardrails enforced in code**.
 
 ---
@@ -8,7 +9,7 @@
 ## Features Status
 
 ### Mandatory
-- [x] **M1 Auth & Profile:** Email/password signup & login (`bcryptjs` + HTTP-only JWT), profile with city, delivery address, diet (`veg`, `jain`, `eggetarian`, `nonveg`), allergens, and default budget. Strict per-user isolation on every cart, confirmation, order, and chat row.
+- [x] **M1 Auth & Profile:** Email/password signup & login (`bcryptjs` + HTTP-only JWT), profile with city, delivery address, diet (`veg`, `jain`, `eggetarian`, `nonveg`), allergens, default budget, and safe two-step permanent account deletion (`DELETE /api/profile`, shared demo accounts protected). Strict per-user isolation on every cart, confirmation, order, and chat row.
 - [x] **M2 Commerce API:** Seeded from official `twiggy_genie_v1` dataset keeping exact IDs (`R001`–`R120`, `D0001`–`D3000`). Filters for cuisine, veg/Jain, price, spice, rating, open-only, and Haversine ETA (`prep_minutes + travel`). Closed restaurants blocked in code. Timestamp-driven order lifecycle (`PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED` + `CANCELLED`).
 - [x] **M3 Remote MCP Server (`/mcp`):** Official `@modelcontextprotocol/sdk` Streamable HTTP transport with per-user Bearer token auth and all 8 exact tool names (`search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`). Server-side transactional `confirmation_id` required for `place_order`.
 - [x] **M4 Genie Web Agent:** Natural-language multi-turn ordering on the same toolset, ask-vs-act policy (one clarifying question when ambiguous), always previews and waits for explicit `"yes"` before ordering, timeout/retry/graceful degradation.
@@ -34,7 +35,7 @@ Password for both: **`TwiggyDemo@2026`**
 
 ### How to Get a Test Token for `/mcp` (Required Contract)
 ```bash
-curl -X POST https://<YOUR_LIVE_URL>/api/eval/token \
+curl -X POST https://twiggy-genie-sangmesh1.vercel.app/api/eval/token \
   -H "Content-Type: application/json" \
   -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
 ```
@@ -52,7 +53,7 @@ Returns:
 {
   "mcpServers": {
     "twiggy-genie": {
-      "url": "https://<YOUR_LIVE_URL>/mcp",
+      "url": "https://twiggy-genie-sangmesh1.vercel.app/mcp",
       "headers": {
         "Authorization": "Bearer twg_YOUR_TOKEN"
       }

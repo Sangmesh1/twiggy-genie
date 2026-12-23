@@ -153,7 +153,7 @@ export function McpModal({ open, onClose, isLoggedIn }: McpModalProps) {
                 {copiedKey === "cfg" ? "Copied" : "Copy"}
               </button>
             </div>
-            <pre className="rounded-xl bg-slate-900 text-slate-100 p-3 overflow-x-auto font-mono text-[11px]">
+            <pre className="rounded-xl bg-slate-900 text-slate-100 p-3 whitespace-pre-wrap break-all font-mono text-[11px]">
               {cursorConfig}
             </pre>
           </div>
@@ -169,7 +169,7 @@ export function McpModal({ open, onClose, isLoggedIn }: McpModalProps) {
                 {copiedKey === "curl" ? "Copied" : "Copy"}
               </button>
             </div>
-            <pre className="rounded-xl bg-slate-900 text-amber-200 p-3 overflow-x-auto font-mono text-[11px]">
+            <pre className="rounded-xl bg-slate-900 text-amber-200 p-3 whitespace-pre-wrap break-all font-mono text-[11px]">
               {evalCurl}
             </pre>
           </div>
