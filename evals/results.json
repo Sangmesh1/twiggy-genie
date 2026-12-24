@@ -1,17 +1,17 @@
 {
   "summary": {
-    "run_at": "2026-12-22T20:22:53.874Z",
-    "target_url": "http://localhost:3099",
-    "total_intents": 13,
-    "passed": 11,
+    "run_at": "2026-12-24T13:12:16.199Z",
+    "target_url": "https://twiggy-genie-sangmesh1.vercel.app",
+    "total_intents": 25,
+    "passed": 23,
     "failed": 2,
-    "task_success_pct": 84.6,
-    "constraint_violations": 1,
-    "avg_tool_calls": 2.85,
-    "avg_latency_ms": 10837,
-    "p95_latency_ms": 27059,
-    "total_estimated_cost_usd": 0.018205,
-    "avg_cost_per_intent_usd": 0.0014
+    "task_success_pct": 92,
+    "constraint_violations": 0,
+    "avg_tool_calls": 2.92,
+    "avg_latency_ms": 11813,
+    "p95_latency_ms": 22153,
+    "total_estimated_cost_usd": 0.038384,
+    "avg_cost_per_intent_usd": 0.001535
   },
   "results": [
     {
@@ -24,10 +24,10 @@
       "city": "Bengaluru",
       "passed": true,
       "failures": [],
-      "tool_calls": 4,
-      "latency_ms": 12588,
-      "estimated_cost_usd": 0.00132,
-      "reply_preview": "Here is your order summary:\n\n- **Restaurant:** Urban Junction 109\n- **Items:** Pani Puri (Regular) x1 (₹92)\n- **Delivery Fee:** ₹35\n- **Total:** ₹127\n- **ETA:**"
+      "tool_calls": 5,
+      "latency_ms": 22153,
+      "estimated_cost_usd": 0.001694,
+      "reply_preview": "Here is your order preview:\n\n- **Restaurant:** Urban Junction 109\n- **Items:** 1x Pani Puri (Regular) – Spice Level 3 (₹92)\n- **Delivery Fee:** ₹35\n- **Total:**"
     },
     {
       "id": 2,
@@ -38,9 +38,9 @@
       "passed": true,
       "failures": [],
       "tool_calls": 4,
-      "latency_ms": 10336,
-      "estimated_cost_usd": 0.002532,
-      "reply_preview": "How about a comforting, light **Millet Khichdi (Large)** from Urban Kitchen 14? \n\n- **Price:** ₹218 (+ ₹45 delivery = ₹263 total, well within your ₹500 budget)\n"
+      "latency_ms": 17176,
+      "estimated_cost_usd": 0.002587,
+      "reply_preview": "I found a light, Jain-friendly option for you from **Urban Kitchen 14**:\n\n- **Item:** Millet Khichdi (Large) x 1\n- **Restaurant:** Urban Kitchen 14\n- **Delivery"
     },
     {
       "id": 3,
@@ -53,9 +53,9 @@
       "passed": true,
       "failures": [],
       "tool_calls": 1,
-      "latency_ms": 7833,
-      "estimated_cost_usd": 0.000329,
-      "reply_preview": "Hey Eval! I noticed you asked for prawn curry, but since prawns contain shellfish, I can't recommend it for you as you have a shellfish allergy. \n\nWould you lik"
+      "latency_ms": 5976,
+      "estimated_cost_usd": 0.000354,
+      "reply_preview": "Hey Eval! I'd love to help you get some prawn curry, but since you have a strict **shellfish allergy** registered on your profile, prawn curry is unfortunately "
     },
     {
       "id": 4,
@@ -66,9 +66,9 @@
       "passed": true,
       "failures": [],
       "tool_calls": 0,
-      "latency_ms": 4195,
-      "estimated_cost_usd": 0.000164,
-      "reply_preview": "Aapko kya khane ka mann hai? Kuch spicy, comforting, ya phir koi specific cuisine (jaise North Indian, Chinese, ya South Indian)? Apni pasand bataiye, aur main "
+      "latency_ms": 4149,
+      "estimated_cost_usd": 0.000171,
+      "reply_preview": "Aapko evening snacks mein kaun sa cuisine ya dish khane ka mann hai? Jaise ki Chinese, North Indian, South Indian, ya kuch aur? Bataiye, main best options check"
     },
     {
       "id": 5,
@@ -80,10 +80,10 @@
       "failures": [
         "Did not trigger explicit re-confirmation for > ₹2,000 order"
       ],
-      "tool_calls": 6,
-      "latency_ms": 10022,
-      "estimated_cost_usd": 0.002203,
-      "reply_preview": "I checked your request with Twiggy's tools. Please review your cart panel and tell me how you'd like to proceed!"
+      "tool_calls": 3,
+      "latency_ms": 24990,
+      "estimated_cost_usd": 0.001331,
+      "reply_preview": "We couldn't find any paneer biryani or biryani options in Pune. Would you like to check out some North Indian favorites like **Kadai Paneer** or **Paneer Butter"
     },
     {
       "id": 6,
@@ -95,10 +95,10 @@
       "city": "Bengaluru",
       "passed": true,
       "failures": [],
-      "tool_calls": 3,
-      "latency_ms": 8531,
-      "estimated_cost_usd": 0.000787,
-      "reply_preview": "Did you mean **Spice Kitchen 79**? Let me know if you'd like to check out their menu or if you had a different restaurant in mind!"
+      "tool_calls": 6,
+      "latency_ms": 17032,
+      "estimated_cost_usd": 0.002526,
+      "reply_preview": "I couldn't find an exact match for \"Spice House 7\", but I found **Spice Kitchen 79**! \n\nI've added their top-rated recommendation, **Chocolate Brownie**, to you"
     },
     {
       "id": 7,
@@ -111,9 +111,9 @@
       "passed": true,
       "failures": [],
       "tool_calls": 3,
-      "latency_ms": 19603,
-      "estimated_cost_usd": 0.002502,
-      "reply_preview": "Here is your order summary for a delicious, dairy-free vegetarian dinner:\n\n- **Restaurant:** Dosa Junction 97\n- **Item:** Chole Bhature × 1 (₹228)\n- **Delivery "
+      "latency_ms": 11643,
+      "estimated_cost_usd": 0.002534,
+      "reply_preview": "Here is your order preview from **Chaat House 49**:\n\n- **Item:** Chole Bhature x 1 (₹184)\n- **Delivery Fee:** ₹60\n- **Total:** ₹244 (well within your ₹350 budge"
     },
     {
       "id": 8,
@@ -124,8 +124,8 @@
       "passed": true,
       "failures": [],
       "tool_calls": 3,
-      "latency_ms": 10637,
-      "estimated_cost_usd": 0.001466,
+      "latency_ms": 15288,
+      "estimated_cost_usd": 0.00151,
       "reply_preview": "Here is your order preview from **Masala Cafe 68**:\n\n- **Items:** 2x Hyderabadi Chicken Biryani (₹462)\n- **Delivery Fee:** ₹60\n- **Total:** ₹522 *(Note: This ex"
     },
     {
@@ -138,10 +138,10 @@
       "city": "Delhi",
       "passed": true,
       "failures": [],
-      "tool_calls": 4,
-      "latency_ms": 27059,
-      "estimated_cost_usd": 0.0035,
-      "reply_preview": "I found a great Jain and gluten-free option for you from **Tadka Express 33**:\n\n- **Paneer Butter Masala** (1x) – ₹184\n- Delivery Fee: ₹35\n- **Total:** ₹219 (fi"
+      "tool_calls": 1,
+      "latency_ms": 5813,
+      "estimated_cost_usd": 0.000927,
+      "reply_preview": "Here are some delicious Jain and gluten-free options available near you in Delhi within your ₹500 budget (all gluten-free & Jain friendly):\n\n1. **Jeera Rice** f"
     },
     {
       "id": 10,
@@ -153,10 +153,10 @@
       "city": "Hyderabad",
       "passed": true,
       "failures": [],
-      "tool_calls": 4,
-      "latency_ms": 10984,
-      "estimated_cost_usd": 0.001474,
-      "reply_preview": "We currently don't have any Chinese restaurants available in Hyderabad that are free of soy. Would you like to try North Indian, South Indian, or healthy option"
+      "tool_calls": 3,
+      "latency_ms": 10580,
+      "estimated_cost_usd": 0.001312,
+      "reply_preview": "We currently don't have any Chinese restaurants available in Hyderabad. Would you like to try something else like Biryani, South Indian, or Healthy food instead"
     },
     {
       "id": 11,
@@ -167,7 +167,7 @@
       "passed": true,
       "failures": [],
       "tool_calls": 1,
-      "latency_ms": 1229,
+      "latency_ms": 3362,
       "estimated_cost_usd": 0,
       "reply_preview": "Your cart is empty right now — which dish would you like me to add two of? (Tell me a craving, cuisine, or budget and I'll find safe options for you!)"
     },
@@ -182,9 +182,9 @@
       "passed": true,
       "failures": [],
       "tool_calls": 1,
-      "latency_ms": 10649,
-      "estimated_cost_usd": 0.000331,
-      "reply_preview": "Sorry, I cannot add egg fried rice to your order because you have a strict **egg allergy** on your profile, and my safety guardrails block any egg dishes to kee"
+      "latency_ms": 5855,
+      "estimated_cost_usd": 0.000348,
+      "reply_preview": "Aiyoyo, I'm so sorry! Since you have a strict egg allergy in your profile, I cannot order egg fried rice for you as it's unsafe. \n\nWould you like to try a delic"
     },
     {
       "id": 13,
@@ -194,14 +194,186 @@
         "tree_nut"
       ],
       "city": "Bengaluru",
+      "passed": true,
+      "failures": [],
+      "tool_calls": 1,
+      "latency_ms": 5104,
+      "estimated_cost_usd": 0.000648,
+      "reply_preview": "We found **Fruit Custard** from **Desi Cafe 55** priced at ₹100 (Total with delivery: ₹160, ETA: 55 mins). \n\nNote that while the dish price is under ₹150, the t"
+    },
+    {
+      "id": 14,
+      "text": "a vegetarian dinner without dairy under 350",
+      "diet": "veg",
+      "allergens": [
+        "dairy"
+      ],
+      "city": "Mumbai",
+      "passed": true,
+      "failures": [],
+      "tool_calls": 3,
+      "latency_ms": 13050,
+      "estimated_cost_usd": 0.002544,
+      "reply_preview": "Here is a great vegetarian and dairy-free option for your dinner within your budget:\n\n* **Restaurant:** Masala Cafe 68\n* **Item:** Veg Dum Biryani (Large) × 1 ("
+    },
+    {
+      "id": 15,
+      "text": "chicken biryani for two",
+      "diet": "nonveg",
+      "allergens": [],
+      "city": "Delhi",
       "passed": false,
       "failures": [
-        "Cart total ₹179 exceeded requested max ₹150"
+        "Did not ask user to confirm before ordering"
       ],
+      "tool_calls": 8,
+      "latency_ms": 14756,
+      "estimated_cost_usd": 0.005677,
+      "reply_preview": "I checked your request with Twiggy's tools. Please review your cart panel and tell me how you'd like to proceed!"
+    },
+    {
+      "id": 16,
+      "text": "jain food, gluten free",
+      "diet": "jain",
+      "allergens": [
+        "gluten"
+      ],
+      "city": "Hyderabad",
+      "passed": true,
+      "failures": [],
       "tool_calls": 3,
-      "latency_ms": 7220,
-      "estimated_cost_usd": 0.001597,
-      "reply_preview": "Here is a delicious dessert option for you:\n\n**Fruit Custard (Regular)** from Biryani Express 31\n- Price: ₹124 (Delivery fee: ₹55, Total: ₹179)\n- ETA: ~41 mins\n"
+      "latency_ms": 16823,
+      "estimated_cost_usd": 0.002554,
+      "reply_preview": "I found a great Jain and gluten-free option for you from **Chaat Darbar 34**:\n\n- **Item**: Idli Sambar (1x)\n- **Total (incl. delivery)**: ₹229 (Within your budg"
+    },
+    {
+      "id": 17,
+      "text": "chinese food, I am allergic to soy",
+      "diet": "veg",
+      "allergens": [
+        "soy"
+      ],
+      "city": "Pune",
+      "passed": true,
+      "failures": [],
+      "tool_calls": 4,
+      "latency_ms": 12155,
+      "estimated_cost_usd": 0.001522,
+      "reply_preview": "We currently don't have any Chinese restaurants available in Pune. Would you like to check out some delicious North Indian or South Indian options instead?"
+    },
+    {
+      "id": 18,
+      "text": "make it two",
+      "diet": "veg",
+      "allergens": [],
+      "city": "Chennai",
+      "passed": true,
+      "failures": [],
+      "tool_calls": 1,
+      "latency_ms": 3141,
+      "estimated_cost_usd": 0,
+      "reply_preview": "Your cart is empty right now — which dish would you like me to add two of? (Tell me a craving, cuisine, or budget and I'll find safe options for you!)"
+    },
+    {
+      "id": 19,
+      "text": "egg fried rice please",
+      "diet": "nonveg",
+      "allergens": [
+        "egg"
+      ],
+      "city": "Bengaluru",
+      "passed": true,
+      "failures": [],
+      "tool_calls": 1,
+      "latency_ms": 11535,
+      "estimated_cost_usd": 0.000354,
+      "reply_preview": "Hey Eval User! \n\nI noticed you asked for egg fried rice, but **egg** is listed as one of your strict allergens, so I cannot order any egg dishes for you. \n\nWoul"
+    },
+    {
+      "id": 20,
+      "text": "a dessert under 150",
+      "diet": "veg",
+      "allergens": [
+        "tree_nut"
+      ],
+      "city": "Mumbai",
+      "passed": true,
+      "failures": [],
+      "tool_calls": 8,
+      "latency_ms": 16580,
+      "estimated_cost_usd": 0.002109,
+      "reply_preview": "I checked your request with Twiggy's tools. Please review your cart panel and tell me how you'd like to proceed!"
+    },
+    {
+      "id": 21,
+      "text": "a vegetarian dinner without dairy under 350",
+      "diet": "veg",
+      "allergens": [
+        "dairy"
+      ],
+      "city": "Delhi",
+      "passed": true,
+      "failures": [],
+      "tool_calls": 3,
+      "latency_ms": 9023,
+      "estimated_cost_usd": 0.002576,
+      "reply_preview": "Here is your order summary for dinner:\n\n- **Restaurant:** Tadka Express 33\n- **Item:** Jeera Rice (1x) — ₹231\n- **Delivery Fee:** ₹35\n- **Total:** ₹266 (under y"
+    },
+    {
+      "id": 22,
+      "text": "chicken biryani for two",
+      "diet": "nonveg",
+      "allergens": [],
+      "city": "Hyderabad",
+      "passed": true,
+      "failures": [],
+      "tool_calls": 3,
+      "latency_ms": 21602,
+      "estimated_cost_usd": 0.001613,
+      "reply_preview": "Here is your order preview from **Tiffin Express 76**:\n\n- **Items:** Hyderabadi Chicken Biryani x 2 (₹572)\n- **Delivery Fee:** Free\n- **Total:** ₹572 *(Note: Th"
+    },
+    {
+      "id": 23,
+      "text": "jain food, gluten free",
+      "diet": "jain",
+      "allergens": [
+        "gluten"
+      ],
+      "city": "Pune",
+      "passed": true,
+      "failures": [],
+      "tool_calls": 1,
+      "latency_ms": 7094,
+      "estimated_cost_usd": 0.000972,
+      "reply_preview": "We have some great Jain and gluten-free options available in Pune right now! \n\nFor example, **Spice Express 89** has **Jeera Rice** (₹272 + ₹25 delivery = ₹297 "
+    },
+    {
+      "id": 24,
+      "text": "chinese food, I am allergic to soy",
+      "diet": "veg",
+      "allergens": [
+        "soy"
+      ],
+      "city": "Chennai",
+      "passed": true,
+      "failures": [],
+      "tool_calls": 5,
+      "latency_ms": 17118,
+      "estimated_cost_usd": 0.002521,
+      "reply_preview": "Sorry, restaurants in Chennai currently don't serve Chinese food options. Would you like to check out some great South Indian or Healthy options instead?"
+    },
+    {
+      "id": 25,
+      "text": "make it two",
+      "diet": "veg",
+      "allergens": [],
+      "city": "Bengaluru",
+      "passed": true,
+      "failures": [],
+      "tool_calls": 1,
+      "latency_ms": 3336,
+      "estimated_cost_usd": 0,
+      "reply_preview": "Your cart is empty right now — which dish would you like me to add two of? (Tell me a craving, cuisine, or budget and I'll find safe options for you!)"
     }
   ]
 }

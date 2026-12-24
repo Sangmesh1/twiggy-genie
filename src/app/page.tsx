@@ -74,9 +74,10 @@ export default function HomePage() {
     ],
   });
 
-  // Bonus: Voice Ordering (Web Speech API)
+  // Bonus: Voice Ordering (Web Speech API — speech in & speech out)
   const [listening, setListening] = useState(false);
   const [speakReplies, setSpeakReplies] = useState(false);
+  const [voiceNotice, setVoiceNotice] = useState<string | null>(null);
   const recognitionRef = useRef<{ stop: () => void } | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -140,12 +141,22 @@ export default function HomePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  function showVoiceNotice(msg: string) {
+    setVoiceNotice(msg);
+    setTimeout(() => setVoiceNotice(null), 4000);
+  }
+
   function speak(text: string) {
     if (!speakReplies || typeof window === "undefined" || !("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
-    const clean = text.replace(/[*_`#]/g, "").slice(0, 400);
+    const clean = text.replace(/[*_`#₹]/g, (ch) => (ch === "₹" ? "rupees " : "")).slice(0, 420);
     const utt = new SpeechSynthesisUtterance(clean);
-    utt.lang = "en-IN";
+    const voices = window.speechSynthesis.getVoices();
+    const indianVoice = voices.find(
+      (v) => v.lang.toLowerCase() === "en-in" || v.lang.toLowerCase() === "hi-in"
+    );
+    if (indianVoice) utt.voice = indianVoice;
+    utt.lang = indianVoice?.lang || "en-IN";
     utt.rate = 1.02;
     window.speechSynthesis.speak(utt);
   }
@@ -158,7 +169,7 @@ export default function HomePage() {
         interimResults: boolean;
         onresult: (e: { results: ArrayLike<{ 0: { transcript: string } }> }) => void;
         onend: () => void;
-        onerror: () => void;
+        onerror: (e?: { error?: string }) => void;
         start: () => void;
         stop: () => void;
       };
@@ -167,7 +178,7 @@ export default function HomePage() {
         interimResults: boolean;
         onresult: (e: { results: ArrayLike<{ 0: { transcript: string } }> }) => void;
         onend: () => void;
-        onerror: () => void;
+        onerror: (e?: { error?: string }) => void;
         start: () => void;
         stop: () => void;
       };
@@ -181,8 +192,12 @@ export default function HomePage() {
 
     const SpeechRec = win.SpeechRecognition || win.webkitSpeechRecognition;
     if (!SpeechRec) {
-      alert("Voice input works in Chrome and Edge browsers.");
+      showVoiceNotice("Voice input is supported in Chrome and Edge browsers.");
       return;
+    }
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
     }
 
     const rec = new SpeechRec();
@@ -190,11 +205,22 @@ export default function HomePage() {
     rec.interimResults = false;
     rec.onresult = (e) => {
       const transcript = e.results?.[0]?.[0]?.transcript ?? "";
-      if (transcript) setInput((prev) => (prev ? `${prev} ${transcript}` : transcript));
+      if (transcript) {
+        setInput((prev) => (prev ? `${prev} ${transcript}` : transcript));
+        setVoiceNotice(null);
+      }
     };
     rec.onend = () => setListening(false);
-    rec.onerror = () => setListening(false);
+    rec.onerror = (e) => {
+      setListening(false);
+      if (e?.error === "not-allowed") {
+        showVoiceNotice("Microphone permission denied — allow mic access to use voice ordering.");
+      } else {
+        showVoiceNotice("Couldn't hear that clearly — tap the mic and try again.");
+      }
+    };
     recognitionRef.current = rec;
+    setVoiceNotice(null);
     setListening(true);
     rec.start();
   }
@@ -587,6 +613,28 @@ export default function HomePage() {
             )}
             <div ref={messagesEndRef} />
           </div>
+
+          {(listening || voiceNotice) && (
+            <div className="border-t border-[#e7e2da] bg-[#fffaf5] px-4 py-1.5 text-[11px] flex items-center justify-between gap-2">
+              {listening ? (
+                <span className="inline-flex items-center gap-2 font-medium text-red-600">
+                  <span className="h-2 w-2 rounded-full bg-red-500 animate-pulse" />
+                  Listening in English / Hinglish (en-IN)... speak your order, then tap Send.
+                </span>
+              ) : (
+                <span className="text-amber-800">{voiceNotice}</span>
+              )}
+              {listening && (
+                <button
+                  type="button"
+                  onClick={toggleVoiceInput}
+                  className="text-[10px] font-semibold text-slate-600 hover:text-slate-900 underline"
+                >
+                  Stop
+                </button>
+              )}
+            </div>
+          )}
 
           {/* Input Bar */}
           <form

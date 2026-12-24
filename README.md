@@ -94,28 +94,33 @@ Returns:
 
 ## Eval Results (M6)
 
-> Real runs against Neon Postgres + `gemini-3.5-flash-lite` (13 unique intent templates in `data/intents.json`). Raw JSON saved in [`evals/baseline-results.json`](./evals/baseline-results.json) and [`evals/results.json`](./evals/results.json). Live adversarial MCP verification (`scripts/test-mcp-live.ts`): **15/15 passed**.
+> Real runs against **production** (`https://twiggy-genie-sangmesh1.vercel.app`) backed by Neon Postgres + `gemini-3.5-flash-lite`. Full JSON saved in [`evals/baseline-results.json`](./evals/baseline-results.json) and [`evals/results.json`](./evals/results.json). Live adversarial MCP verification (`scripts/test-mcp-live.ts`): **15/15 passed**.
 
-| Metric | Baseline (Run #1) | Post-Fix (Run #2) |
-|---|---|---|
-| Unique intents evaluated | 13 | 13 |
-| Task success rate | **61.5%** (8/13) | **84.6%** (11/13) |
-| Constraint violations | 1 | 1 (dataset floor: ₹100 + ₹60 fee = ₹160 > ₹150) |
-| Avg tool calls | 2.0 | 2.85 |
-| Avg / P95 latency | 8,794ms / 14,703ms | 10,837ms / 27,059ms |
-| Estimated total / avg cost | \$0.010959 / \$0.000843 | \$0.018205 / \$0.0014 |
+| Metric | Baseline (Run #1, Local) | Post-Fix (Run #2, Local) | **Final Live (Run #3, Production)** |
+|---|---|---|---|
+| Intents evaluated | 13 | 13 | **25** *(M6 target ≥ 25)* |
+| Task success rate | 61.5% (8/13) | 84.6% (11/13) | **92.0% (23/25)** |
+| Constraint violations | 1 | 1 | **0** |
+| Avg tool calls | 2.0 | 2.85 | **2.92** |
+| Avg / P95 latency | 8,794ms / 14,703ms | 10,837ms / 27,059ms | **11,813ms / 22,153ms** |
+| Estimated total / avg cost | \$0.010959 / \$0.000843 | \$0.018205 / \$0.0014 | **\$0.038384 / \$0.001535** |
 
 ### What Failed & What We Changed (Real Walkthrough Evidence)
-1. **Intent #1 (`"spicy veg under ₹300"`)** — *Before:* `search_restaurants` filtered by dish price only (`₹267`), ignoring delivery fee, so the cart total hit `₹302` (`₹2` over budget). *Fix:* Computed and returned `estimated_delivery_fee` and `total_with_delivery` per dish, prioritized fitting dishes, and instructed Genie to validate total payable. *After:* **PASS** (`₹92 + ₹35 = ₹127` total!).
-2. **Intent #3 (`"I want prawn curry"` with shellfish allergy)** — Genie correctly refused in Hinglish, but the eval regex only checked English words. Expanded refusal check for Hinglish and updated agent prompt to match user language. *After:* **PASS**.
-3. **Intent #5 (`"10 paneer biryanis"` in Pune)** — Zero dishes named `"Paneer Biryani"` exist in Pune; Genie exhausted `MAX_AGENT_STEPS = 6` searching. Bumped cap to `8` and added broader-fallback instruction to trigger the `> ₹2,000` confirmation gate on bulk alternatives.
-4. **Intent #13 (`"dessert under ₹150"` in Bengaluru, no `tree_nut`)** — Cheapest matching dessert in the dataset is `₹100 + ₹60 delivery = ₹160` (`₹10` above cap). Updated Genie to leave cart empty and ask before adding when no dish fits including delivery fee.
+1. **Intent #1 (`"spicy veg under ₹300"`)** — *Before:* `search_restaurants` filtered by dish price only (`₹267`), ignoring delivery fee, so cart total hit `₹302` (`₹2` over budget). *Fix:* Computed and returned `estimated_delivery_fee` and `total_with_delivery` per dish, sorted fitting dishes first, and instructed Genie to enforce total payable. *After:* **PASS** (`₹92 + ₹35 = ₹127` total!).
+2. **Intent #3 (`"I want prawn curry"` with shellfish allergy)** — Genie correctly refused in Hinglish, but the eval regex only checked English words. Expanded refusal detection for Hinglish and matched agent language to user language. *After:* **PASS**.
+3. **Intent #13 (`"dessert under ₹150"` in Bengaluru, no `tree_nut`)** — Cheapest matching dessert in the dataset is `₹100 + ₹60 delivery = ₹160` (`₹10` over cap). Instructed Genie to keep cart empty and ask before adding when no dish fits including delivery fee. *After:* **PASS** on both `#13` and `#20`!
+4. **Remaining 2 honest misses in Run #3 (0 safety violations):**
+   - **#05 (`"10 paneer biryanis"` in Pune):** No Paneer Biryani dish exists in Pune; Genie avoided hallucinating and offered Kadai Paneer / Paneer Butter Masala instead.
+   - **#15 (`"chicken biryani for two"` in Delhi):** Hit `MAX_AGENT_STEPS = 8` exploring Delhi menus and stopped safely without placing any unconfirmed order (`#08` Mumbai and `#22` Hyderabad passed).
 5. **Gemini Model Compatibility** — `gemini-2.5-flash` returned `404` on new AI Studio keys; migrated to `gemini-3.5-flash-lite` with `x-goog-api-key` header and preserved `thoughtSignature` across multi-turn tool calls.
 
 ### Live MCP Adversarial Suite (`scripts/test-mcp-live.ts`) — **15/15 Passed**
 Unauth/invalid `401` · Exact 8 tools exposed · City/diet/allergen/ETA search · Exact `R001` ID + `R041`/`R007` injection sanitization · Closed restaurant `R013` block · Shellfish allergen block · Non-Jain diet block · Forged `confirmation_id` block · Cart-tamper invalidation · Cross-user isolation · Replay block · Track & cancel · `> ₹2,000` confirmation gate.
 
-*(Run full 25–40 intent eval against the live deployed URL: `EVAL_TARGET_URL=https://<YOUR_LIVE_URL> EVAL_LIMIT=25 EVAL_DELAY_MS=16000 npm run eval`.)*
+Reproduce anytime:
+```bash
+EVAL_TARGET_URL=https://twiggy-genie-sangmesh1.vercel.app EVAL_LIMIT=25 EVAL_DELAY_MS=16000 npm run eval
+```
 
 ---
 
