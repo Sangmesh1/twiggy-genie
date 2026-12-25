@@ -225,7 +225,8 @@ function summarizeToolResult(toolName: string, data: Record<string, unknown>): s
 async function executeGenieTool(
   user: UserProfile,
   name: string,
-  args: Record<string, unknown>
+  args: Record<string, unknown>,
+  allowHighValuePlace = false
 ): Promise<{ raw: Record<string, unknown>; ok: boolean; guardrail?: string; injection?: boolean }> {
   switch (name) {
     case "search_restaurants": {
@@ -286,9 +287,11 @@ async function executeGenieTool(
       };
     }
     case "place_order": {
+      // Never trust the LLM alone to set confirm_high_value: true — require real human re-confirmation!
+      const effectiveHighValue = Boolean(args.confirm_high_value) && allowHighValuePlace;
       const res = await placeOrder(user, {
         confirmation_id: String(args.confirmation_id ?? ""),
-        confirm_high_value: Boolean(args.confirm_high_value),
+        confirm_high_value: effectiveHighValue,
       });
       return {
         raw: res as unknown as Record<string, unknown>,
@@ -489,10 +492,19 @@ export async function runGenieAgent(
 
   // Deterministic safeguard #3: Explicit Turn-2 confirmation ("Yes, place order" / "proceed" / "haan confirm")
   // Prevents LLM from losing confirmation_id across turns or re-calling add_to_cart!
-  const prevAskedConfirm =
-    /would you like|shall i (go ahead|place)|confirm.*order|review your cart|place this order|order place kar|re-confirm/i.test(
+  const prevWarnedHighValue =
+    /(explicitly re-?confirm|re-?confirm that you want to place|second confirmation)/i.test(
       lastAssistantMsg
     );
+  const prevAskedConfirm =
+    prevWarnedHighValue ||
+    /would you like|shall i (go ahead|place)|confirm.*order|review your cart|place this order|order place kar|proceed/i.test(
+      lastAssistantMsg
+    );
+  const humanHighValueAck =
+    isExplicitHighValueReconfirm(userMessage) ||
+    (prevWarnedHighValue && isExplicitConfirmMessage(userMessage));
+
   if (
     initialCart.items.length > 0 &&
     isExplicitConfirmMessage(userMessage) &&
@@ -534,7 +546,7 @@ export async function runGenieAgent(
       };
     }
 
-    const highValAck = isExplicitHighValueReconfirm(userMessage);
+    const highValAck = humanHighValueAck;
     if (prev.requires_high_value_confirmation && !highValAck) {
       const reply = `This order totals **₹${prev.cart.total}**, which is above **₹${HIGH_VALUE_THRESHOLD_INR}**. For your safety, please explicitly re-confirm that you want to place this high-value order of **₹${prev.cart.total}**.`;
       callbacks?.onText?.(reply);
@@ -671,7 +683,7 @@ export async function runGenieAgent(
             guardrail: "DUPLICATE_ADD_BLOCKED",
           };
         } else {
-          exec = await executeGenieTool(user, tc.name, tc.args);
+          exec = await executeGenieTool(user, tc.name, tc.args, humanHighValueAck);
           if (tc.name === "add_to_cart" && exec.ok && dishKey) {
             addedInThisTurn.add(dishKey);
           }
