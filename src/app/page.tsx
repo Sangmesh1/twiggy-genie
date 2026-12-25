@@ -21,6 +21,7 @@ import { AuthModal } from "@/components/AuthModal";
 import { BrowsePanel } from "@/components/BrowsePanel";
 import { CartPanel } from "@/components/CartPanel";
 import { ChatMarkdown } from "@/components/ChatMarkdown";
+import { InChatOrderTracker } from "@/components/InChatOrderTracker";
 import { McpModal } from "@/components/McpModal";
 import { OrdersPanel } from "@/components/OrdersPanel";
 import { ProfileModal } from "@/components/ProfileModal";
@@ -64,6 +65,7 @@ export default function HomePage() {
     slot: string;
     greeting: string;
     prompts: string[];
+    weatherLabel: string | null;
   }>({
     slot: "Today",
     greeting: "Kya khaane ka mood hai?",
@@ -72,6 +74,7 @@ export default function HomePage() {
       "Light Jain lunch options",
       "Show top-rated restaurants near me",
     ],
+    weatherLabel: null,
   });
 
   // Bonus: Voice Ordering (Web Speech API — speech in & speech out)
@@ -118,6 +121,7 @@ export default function HomePage() {
         slot: data.slot,
         greeting: data.greeting,
         prompts: data.prompts ?? [],
+        weatherLabel: data.weather?.label ?? null,
       });
     }
   }
@@ -469,6 +473,7 @@ export default function HomePage() {
                 />
                 <span className="rounded-full bg-orange-50 border border-orange-200 text-orange-700 px-3 py-0.5 text-[11px] font-semibold mb-2">
                   {suggestionData.slot} · IST
+                  {suggestionData.weatherLabel ? ` · ${suggestionData.weatherLabel}` : ""}
                 </span>
                 <h2 className="text-xl font-extrabold text-slate-900">
                   {suggestionData.greeting}
@@ -588,6 +593,19 @@ export default function HomePage() {
                           </button>
                         </div>
                       )}
+
+                      {m.role === "assistant" && m.tool_trace && (() => {
+                        const orderTrace = [...m.tool_trace]
+                          .reverse()
+                          .find(
+                            (t) =>
+                              t.ok &&
+                              (t.tool === "place_order" || t.tool === "track_order") &&
+                              /ord_[A-Z0-9]+/i.test(t.result_summary)
+                          );
+                        const match = orderTrace?.result_summary.match(/ord_[A-Z0-9]+/i);
+                        return match ? <InChatOrderTracker orderId={match[0].toUpperCase()} /> : null;
+                      })()}
 
                       {m.role === "assistant" && m.tool_trace && m.tool_trace.length > 0 && (
                         <ToolTrace trace={m.tool_trace} />

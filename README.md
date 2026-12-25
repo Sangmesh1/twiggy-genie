@@ -19,10 +19,10 @@
 ### Good-to-Have & Bonus
 - [x] **G1 Streaming Replies + Tool-Call Trace:** SSE chat streaming with collapsible per-call trace, latency, guardrail pills, and injection alerts.
 - [x] **G2 Preference Memory:** Surfaces user's top past orders in Genie context and quick suggestions.
-- [x] **G3 Live Order Tracking (SSE):** `/api/orders/[id]/stream` pushes status updates live to the Orders panel.
+- [x] **G3 Live Order Tracking (SSE):** `/api/orders/[id]/stream` pushes status updates live to **both** the Orders panel and an **in-chat Live Order Tracker card** directly inside the conversation stream.
 - [x] **Bonus — Hinglish Support:** Understands and responds naturally in Hinglish or English.
-- [x] **Bonus — Voice Ordering:** Browser Web Speech API speech-to-text input + optional read-aloud replies.
-- [x] **Bonus — IST Time-of-Day Suggestions:** Dynamic Breakfast / Lunch / Evening Snacks / Dinner / Late Night chips.
+- [x] **Bonus — Voice Ordering:** Browser Web Speech API speech-to-text input (`en-IN` / Hinglish) + Indian English read-aloud replies.
+- [x] **Bonus — Time-of-Day + Live Weather Suggestions:** Dynamic IST Breakfast / Lunch / Evening Snacks / Dinner / Late Night chips enhanced with live Open-Meteo weather (rainy/hot/cool food suggestions, no API key required).
 
 ---
 

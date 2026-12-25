@@ -175,8 +175,8 @@ function summarizeToolResult(toolName: string, data: Record<string, unknown>): s
       return `Order placed: ${order?.id ?? ""} (₹${order?.total ?? 0})`;
     }
     case "track_order": {
-      const order = data.order as { status?: string } | undefined;
-      return `Status: ${order?.status ?? "unknown"}`;
+      const order = data.order as { id?: string; status?: string } | undefined;
+      return `Order ${order?.id ?? ""}: ${order?.status ?? "unknown"}`;
     }
     case "cancel_order":
       return "Order cancelled";
