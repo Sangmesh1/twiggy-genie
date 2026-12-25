@@ -4,6 +4,7 @@ import { trackOrder } from "@/lib/services/orders";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 /**
  * G3: Live order tracking pushed over Server-Sent Events (SSE).

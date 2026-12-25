@@ -139,7 +139,7 @@ export async function searchRestaurants(
     const baseEta = calculateDeliveryEta(minPrep, r.lat, r.lng, userCoords.lat, userCoords.lng);
 
     // Filter dishes against user diet/allergens + search query + numeric filters
-    const filteredDishes = rDishes
+    let filteredDishes = rDishes
       .filter((d) => {
         if (!isDishAllowedForDiet(d, user.diet)) return false;
         if (!checkAllergenSafety(d, user.allergens).ok) return false;
@@ -170,16 +170,21 @@ export async function searchRestaurants(
         return true;
       });
 
-    // When max_price is set, surface dishes that fit INCLUDING delivery fee first
+    // When max_price is set, strictly prefer dishes fitting INCLUDING delivery fee.
+    // Drop slightly-over-budget dishes whenever at least one dish fits total payable!
     if (params.max_price !== undefined) {
       const cap = params.max_price;
+      const strictlyFitting = filteredDishes.filter(
+        (d) => d.price + calculateDeliveryFee(d.price, baseEta.distance_km) <= cap
+      );
+      if (strictlyFitting.length > 0) {
+        filteredDishes = strictlyFitting;
+      }
       filteredDishes.sort((a, b) => {
         const aTotal = a.price + calculateDeliveryFee(a.price, baseEta.distance_km);
         const bTotal = b.price + calculateDeliveryFee(b.price, baseEta.distance_km);
-        const aFits = aTotal <= cap ? 0 : 1;
-        const bFits = bTotal <= cap ? 0 : 1;
-        if (aFits !== bFits) return aFits - bFits;
-        return aTotal - bTotal;
+        if (aTotal !== bTotal) return aTotal - bTotal;
+        return b.rating - a.rating;
       });
     }
 

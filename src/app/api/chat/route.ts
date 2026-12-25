@@ -8,6 +8,7 @@ import type { ToolTraceEntry } from "@/lib/types";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 const chatRequestSchema = z.object({
   message: z.string().min(1).max(1500),
@@ -94,6 +95,15 @@ export async function POST(req: NextRequest) {
         controller.enqueue(encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`));
       };
 
+      // Keep-alive heartbeat prevents proxies/browsers from closing idle SSE streams
+      const heartbeat = setInterval(() => {
+        try {
+          controller.enqueue(encoder.encode(": ping\n\n"));
+        } catch {
+          clearInterval(heartbeat);
+        }
+      }, 8000);
+
       try {
         const result = await runGenieAgent(user, historyRows, message, {
           onTrace(entry) {
@@ -130,6 +140,7 @@ export async function POST(req: NextRequest) {
         console.error("Chat stream error:", err);
         send("error", { message: "Something went wrong while talking to Genie." });
       } finally {
+        clearInterval(heartbeat);
         controller.close();
       }
     },
