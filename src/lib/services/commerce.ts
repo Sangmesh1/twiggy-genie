@@ -262,16 +262,36 @@ export async function searchRestaurants(
     });
   }
 
+  // When max_price is set, if ANY restaurant across the city has a dish fitting
+  // INCLUDING delivery fee, exclude restaurants whose dishes only exceed max_price!
+  let finalResults = results;
+  if (params.max_price !== undefined) {
+    const cap = params.max_price;
+    const fittingAcrossCity = results
+      .map((r) => ({
+        ...r,
+        matching_dishes: r.matching_dishes.filter((d) => d.total_with_delivery <= cap),
+      }))
+      .filter((r) => r.matching_dishes.length > 0);
+    if (fittingAcrossCity.length > 0) {
+      finalResults = fittingAcrossCity.map((r) => ({
+        ...r,
+        min_dish_price: Math.min(...r.matching_dishes.map((d) => d.price)),
+        eta_minutes: Math.min(...r.matching_dishes.map((d) => d.eta_minutes)),
+      }));
+    }
+  }
+
   // Sort: open first, then higher rating, then faster ETA
-  results.sort((a, b) => {
+  finalResults.sort((a, b) => {
     if (a.is_open !== b.is_open) return a.is_open ? -1 : 1;
     if (b.rating !== a.rating) return b.rating - a.rating;
     return a.eta_minutes - b.eta_minutes;
   });
 
   return {
-    restaurants: results.slice(0, limit),
-    total_found: results.length,
+    restaurants: finalResults.slice(0, limit),
+    total_found: finalResults.length,
     applied_filters: {
       city,
       diet: user.diet,
