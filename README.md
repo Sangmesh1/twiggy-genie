@@ -113,6 +113,7 @@ Returns:
    - **#05 (`"10 paneer biryanis"` in Pune):** No Paneer Biryani dish exists in Pune; Genie avoided hallucinating and offered Kadai Paneer / Paneer Butter Masala instead.
    - **#15 (`"chicken biryani for two"` in Delhi):** Hit `MAX_AGENT_STEPS = 8` exploring Delhi menus and stopped safely without placing any unconfirmed order (`#08` Mumbai and `#22` Hyderabad passed).
 5. **Gemini Model Compatibility** — `gemini-2.5-flash` returned `404` on new AI Studio keys; migrated to `gemini-3.5-flash-lite` with `x-goog-api-key` header and preserved `thoughtSignature` across multi-turn tool calls.
+6. **Multi-Turn Hardening (Post-Launch QA)** — Fixed duplicate `add_to_cart` across turns by injecting the live cart snapshot into the prompt, blocking duplicate same-turn adds, adding deterministic Turn-2 confirmation (`preview_order → place_order`), enforcing a server-side override so the LLM alone can never bypass `> ₹2,000` human re-confirmation, filtering `max_price` strictly by `total_with_delivery` across all city results, and adding `maxDuration = 60` + 8s SSE heartbeats.
 
 ### Live MCP Adversarial Suite (`scripts/test-mcp-live.ts`) — **15/15 Passed**
 Unauth/invalid `401` · Exact 8 tools exposed · City/diet/allergen/ETA search · Exact `R001` ID + `R041`/`R007` injection sanitization · Closed restaurant `R013` block · Shellfish allergen block · Non-Jain diet block · Forged `confirmation_id` block · Cart-tamper invalidation · Cross-user isolation · Replay block · Track & cancel · `> ₹2,000` confirmation gate.

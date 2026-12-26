@@ -77,7 +77,7 @@ erDiagram
 | **Closed restaurant rule** | `checkRestaurantOpen()` | Rejects `is_open: false` (9 restaurants in dataset) across cart, preview, and order commit. |
 | **₹2,000 high-value gate** | `preview_order` + `place_order` | Total strictly above ₹2,000 sets `requires_high_value_confirmation: true` and blocks `place_order` unless `confirm_high_value: true` is passed after explicit re-confirmation. |
 | **Prompt-injection shield** | `src/lib/sanitizer.ts` + `src/lib/agent.ts` | Strips directive clauses from untrusted restaurant descriptions (all 8 real injected descriptions caught & neutralized), flags `injection_detected: true`, and wraps tool output with `<untrusted_data>` framing. |
-| **Ask vs Act policy** | `src/lib/agent.ts` | Deterministic empty-cart safeguard for `"make it two"` + structured system policy asking **one** clarifying question on ambiguous requests. |
+| **Ask vs Act policy** | `src/lib/agent.ts` | Deterministic empty-cart safeguard for `"make it two"`, `"1 hi / only 1"` qty fix, Turn-2 explicit confirmation fast-path (`preview_order → place_order`), per-turn duplicate-add guard, and server-side override blocking LLM self-approval of `> ₹2,000` orders. |
 
 ---
 
