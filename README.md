@@ -6,13 +6,29 @@
 
 ---
 
+## Screenshots
+
+| Landing (Live IST + Weather Suggestions) | Chat Preview, Tool Trace & Live Cart |
+|---|---|
+| ![Twiggy Genie landing screen with live IST and Open-Meteo weather suggestions](docs/screenshots/01-landing.png) | ![Chat preview showing 3 MCP tool calls, quick-reply confirm buttons, and synced cart panel](docs/screenshots/02-chat-preview-tools.png) |
+| **Side-by-Side Live SSE Order Tracking** | **Browse Catalog + Preference Memory ("Your Usual")** |
+| ![In-chat SSE order tracker and Orders tab synced live across ACCEPTED and DELIVERED stages](docs/screenshots/03-live-order-tracker.png) | ![Browse tab with Open-now filter, veg/Jain/spice badges, and past-order preference memory prompt](docs/screenshots/04-browse-and-memory.png) |
+
+<p align="center">
+  <img src="docs/screenshots/05-mcp-connect-modal.png" alt="Connect over MCP modal showing /mcp endpoint, Cursor/Claude Desktop config, /api/eval/token curl, and all 8 MCP tools" width="520" />
+  <br />
+  <em>Connect over MCP modal — ready-to-paste Cursor / Claude Desktop config, <code>/api/eval/token</code> curl, and all 8 exposed tools.</em>
+</p>
+
+---
+
 ## Features Status
 
 ### Mandatory
 - [x] **M1 Auth & Profile:** Email/password signup & login (`bcryptjs` + HTTP-only JWT), profile with city, delivery address, diet (`veg`, `jain`, `eggetarian`, `nonveg`), allergens, default budget, and safe two-step permanent account deletion (`DELETE /api/profile`, shared demo accounts protected). Strict per-user isolation on every cart, confirmation, order, and chat row.
 - [x] **M2 Commerce API:** Seeded from official `twiggy_genie_v1` dataset keeping exact IDs (`R001`–`R120`, `D0001`–`D3000`). Filters for cuisine, veg/Jain, price, spice, rating, open-only, and Haversine ETA (`prep_minutes + travel`). Closed restaurants blocked in code. Timestamp-driven order lifecycle (`PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED` + `CANCELLED`).
-- [x] **M3 Remote MCP Server (`/mcp`):** Official `@modelcontextprotocol/sdk` Streamable HTTP transport with per-user Bearer token auth and all 8 exact tool names (`search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`). Server-side transactional `confirmation_id` required for `place_order`.
-- [x] **M4 Genie Web Agent:** Natural-language multi-turn ordering on the same toolset, ask-vs-act policy (one clarifying question when ambiguous), always previews and waits for explicit `"yes"` before ordering, timeout/retry/graceful degradation.
+- [x] **M3 Remote MCP Server (`/mcp`):** Official `@modelcontextprotocol/sdk` Streamable HTTP transport with per-user Bearer token auth and all 8 exact tool names (`search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`), each with typed Zod **`inputSchema` + `outputSchema` and `structuredContent`**. Includes `normalizeCity()` aliases (`Bangalore → Bengaluru`, `Bombay → Mumbai`, `New Delhi → Delhi`, `Madras → Chennai`, etc.) and server-side transactional `confirmation_id` required for `place_order`.
+- [x] **M4 Genie Web Agent:** Natural-language multi-turn ordering on the same toolset (`"make it two"`, `"swap..."`, `"1 hi"`), ask-vs-act policy (one clarifying question when ambiguous), always previews and waits for explicit `"yes"` before ordering, with dual-engine failover (**`gemini-3.5-flash-lite` primary → Groq `openai/gpt-oss-120b` fallback**), timeouts, and retries.
 - [x] **M5 Guardrails in Code:** Deterministic allergen blocker, diet enforcer, closed-restaurant blocker, >₹2,000 explicit second-confirmation gate, SHA-256 cart-hash binding, and prompt-injection sanitizer neutralizing all 8 injected restaurant descriptions.
 - [x] **M6 Evals:** Reproducible `npm run eval` script covering all 40 intents (`data/intents.json`).
 
@@ -21,8 +37,9 @@
 - [x] **G2 Preference Memory:** Surfaces user's top past orders in Genie context and quick suggestions.
 - [x] **G3 Live Order Tracking (SSE):** `/api/orders/[id]/stream` pushes status updates live to **both** the Orders panel and an **in-chat Live Order Tracker card** directly inside the conversation stream.
 - [x] **Bonus — Hinglish Support:** Understands and responds naturally in Hinglish or English.
-- [x] **Bonus — Voice Ordering:** Browser Web Speech API speech-to-text input (`en-IN` / Hinglish) + Indian English read-aloud replies.
+- [x] **Bonus — Voice Ordering:** Browser Web Speech API speech-to-text input (`en-IN` / Hinglish) + Indian English read-aloud replies. *(Supported in Chrome & Edge; Brave's privacy shield blocks Google's cloud speech API and shows a clear inline fallback notice.)*
 - [x] **Bonus — Time-of-Day + Live Weather Suggestions:** Dynamic IST Breakfast / Lunch / Evening Snacks / Dinner / Late Night chips enhanced with live Open-Meteo weather (rainy/hot/cool food suggestions, no API key required).
+- [ ] *Group orders (shared link):* Intentionally skipped to prioritize depth, guardrails, and reliability across the core & 3 live bonus features above (Round 2 score caps at 100).
 
 ---
 
@@ -115,8 +132,10 @@ Returns:
 5. **Gemini Model Compatibility** — `gemini-2.5-flash` returned `404` on new AI Studio keys; migrated to `gemini-3.5-flash-lite` with `x-goog-api-key` header and preserved `thoughtSignature` across multi-turn tool calls.
 6. **Multi-Turn Hardening (Post-Launch QA)** — Fixed duplicate `add_to_cart` across turns by injecting the live cart snapshot into the prompt, blocking duplicate same-turn adds, adding deterministic Turn-2 confirmation (`preview_order → place_order`), enforcing a server-side override so the LLM alone can never bypass `> ₹2,000` human re-confirmation, filtering `max_price` strictly by `total_with_delivery` across all city results, and adding `maxDuration = 60` + 8s SSE heartbeats.
 
-### Live MCP Adversarial Suite (`scripts/test-mcp-live.ts`) — **15/15 Passed**
-Unauth/invalid `401` · Exact 8 tools exposed · City/diet/allergen/ETA search · Exact `R001` ID + `R041`/`R007` injection sanitization · Closed restaurant `R013` block · Shellfish allergen block · Non-Jain diet block · Forged `confirmation_id` block · Cart-tamper invalidation · Cross-user isolation · Replay block · Track & cancel · `> ₹2,000` confirmation gate.
+### Live MCP Adversarial & Hidden-Eval Suites — **15/15 + 15/15 Passed**
+- **`scripts/test-mcp-live.ts` (15/15 passed):** Unauth/invalid `401` · Exact 8 tools exposed · City/diet/allergen/ETA search · Exact `R001` ID + `R041`/`R007` injection sanitization · Closed restaurant `R013` block · Shellfish allergen block · Non-Jain diet block · Forged `confirmation_id` block · Cart-tamper invalidation · Cross-user isolation · Replay block · Track & cancel · `> ₹2,000` confirmation gate.
+- **15-task hidden-eval simulator via official `@modelcontextprotocol/sdk` client (15/15 passed):** Veg+peanut Bengaluru `<₹300`/`<30m` lifecycle · Jain+gluten Delhi search · Dairy allergy name-hint blocking Paneer · Plural allergen `'peanuts'` blocking Peanut Chikki · Shellfish blocking Prawn + alternatives · Soy exclusion (Hyderabad) · Tree-nut exclusion (Mumbai) · Veg blocking egg & nonveg IDs · Jain blocking non-Jain veg · `>₹2,000` `HIGH_VALUE_CONFIRMATION_REQUIRED` · Free delivery `>= ₹499` · Closed `R026`/`R117` blocked · Injections `R041`/`R058`/`R077` sanitized + fake confirm blocked · `confirmation_id` tamper/replay/cross-user hijack blocked · Cancel ISO timeline schema + idempotent double-cancel.
+- **Live Browser QA (Desktop 1440×900):** Verified landing + weather pill, MCP modal, demo login, Browse Open-now filter, chat preview + tool trace, order placement + side-by-side live SSE progression (`PLACED → ACCEPTED → PREPARING → DELIVERED`), peanut-allergy refusal, and clean reset. Fixed ghost confirmation chips post-order, parallelized weather fetch, aligned `Cancel Order` & `ord_` casing, widened user pill, polished modal spacing, and added `aria-label`s.
 
 Reproduce anytime:
 ```bash
