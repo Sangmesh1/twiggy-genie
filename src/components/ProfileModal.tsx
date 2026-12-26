@@ -106,6 +106,7 @@ export function ProfileModal({ open, user, onClose, onSaved, onDeleted }: Profil
           </div>
           <button
             onClick={onClose}
+            aria-label="Close profile modal"
             className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
           >
             <X className="h-5 w-5" />

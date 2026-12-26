@@ -194,6 +194,7 @@ export function CartPanel({
           onClick={handleClear}
           disabled={busyId === "clear"}
           title="Clear cart"
+          aria-label="Clear cart"
           className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600 transition"
         >
           <Trash2 className="h-4 w-4" />
@@ -238,6 +239,7 @@ export function CartPanel({
               <button
                 onClick={() => updateQty(item.dish_id, item.quantity - 1)}
                 disabled={busyId === item.dish_id}
+                aria-label={`Decrease quantity of ${item.dish_name}`}
                 className="h-6 w-6 rounded-lg border border-slate-200 bg-white flex items-center justify-center hover:bg-slate-100"
               >
                 <Minus className="h-3 w-3" />
@@ -246,6 +248,7 @@ export function CartPanel({
               <button
                 onClick={() => updateQty(item.dish_id, item.quantity + 1)}
                 disabled={busyId === item.dish_id}
+                aria-label={`Increase quantity of ${item.dish_name}`}
                 className="h-6 w-6 rounded-lg border border-slate-200 bg-white flex items-center justify-center hover:bg-slate-100"
               >
                 <Plus className="h-3 w-3" />

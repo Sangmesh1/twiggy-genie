@@ -91,5 +91,7 @@ erDiagram
    - *Instead of background cron/setInterval workers* → Status advances deterministically from `placed_at` (`0s PLACED → 15s ACCEPTED → 45s PREPARING → 90s OUT_FOR_DELIVERY → 150s DELIVERED`) and syncs back on read/SSE stream. Reliable even across server restarts and cold starts.
 4. **Haversine ETA estimation:**
    - Uses `prep_minutes + max(4, ceil(distance_km * 1.3 * 3.2))` with central city coordinates as fallback when exact user GPS isn't provided (such as `POST /api/eval/token`).
-5. **Multi-provider LLM adapter with timeouts & retries:**
-   - Custom typed `fetch` adapter in `src/lib/llm.ts` with 20s `AbortController` timeouts, exponential backoff on `429`/`5xx`, automatic Gemini → Groq fallback, and token cost accounting.
+5. **Multi-provider LLM adapter with timeouts, retries & failover:**
+   - Custom typed `fetch` adapter in `src/lib/llm.ts` with 20s `AbortController` timeouts, exponential backoff on `429`/`5xx`, automatic **`gemini-3.5-flash-lite` → Groq (`openai/gpt-oss-120b`)** fallback, and token cost accounting.
+6. **Typed MCP output schemas & city normalization:**
+   - All 8 MCP tools register both Zod `inputSchema` and `outputSchema` and return `structuredContent` alongside JSON text (verified with official `@modelcontextprotocol/sdk` `StreamableHTTPClientTransport`). `normalizeCity()` maps common aliases (`Bangalore → Bengaluru`, `Bombay → Mumbai`, `New Delhi → Delhi`, `Madras → Chennai`, etc.), and `simulateOrderLifecycle()` normalizes Postgres `Date` columns to ISO strings.

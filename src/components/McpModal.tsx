@@ -70,8 +70,8 @@ export function McpModal({ open, onClose, isLoggedIn }: McpModalProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl border border-[#e7e2da]">
-        <div className="flex items-center justify-between mb-4">
+      <div className="w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-2xl bg-white p-5 pb-6 shadow-2xl border border-[#e7e2da]">
+        <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
             <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-orange-100 text-orange-600">
               <Plug className="h-4 w-4" />
@@ -83,13 +83,14 @@ export function McpModal({ open, onClose, isLoggedIn }: McpModalProps) {
           </div>
           <button
             onClick={onClose}
+            aria-label="Close MCP modal"
             className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="space-y-4 text-xs">
+        <div className="space-y-3 text-xs">
           <div className="rounded-xl bg-slate-50 border border-slate-200 p-3">
             <div className="flex items-center justify-between mb-1">
               <span className="font-semibold text-slate-700">MCP Endpoint</span>

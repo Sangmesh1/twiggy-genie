@@ -127,6 +127,7 @@ export default function HomePage() {
   }
 
   useEffect(() => {
+    loadSuggestions();
     (async () => {
       try {
         const res = await fetch("/api/auth/me");
@@ -139,7 +140,6 @@ export default function HomePage() {
         }
       } finally {
         setAuthLoading(false);
-        loadSuggestions();
       }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -406,11 +406,12 @@ export default function HomePage() {
                   className="inline-flex items-center gap-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-800 transition"
                 >
                   <User className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline max-w-[110px] truncate">{user.name}</span>
+                  <span className="hidden sm:inline max-w-[220px] truncate">{user.name}</span>
                 </button>
                 <button
                   onClick={handleLogout}
                   title="Sign out"
+                  aria-label="Sign out"
                   className="rounded-xl p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600 transition"
                 >
                   <LogOut className="h-4 w-4" />
@@ -444,6 +445,7 @@ export default function HomePage() {
               <button
                 onClick={() => setSpeakReplies((v) => !v)}
                 title={speakReplies ? "Mute voice replies" : "Read replies aloud"}
+                aria-label={speakReplies ? "Mute voice replies" : "Read replies aloud"}
                 className={`rounded-lg p-1.5 text-xs transition ${
                   speakReplies
                     ? "bg-orange-100 text-orange-600"
@@ -456,6 +458,7 @@ export default function HomePage() {
                 <button
                   onClick={handleResetChat}
                   title="Clear chat"
+                  aria-label="Clear chat"
                   className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600 transition"
                 >
                   <Trash2 className="h-4 w-4" />
@@ -523,10 +526,16 @@ export default function HomePage() {
               messages.map((m, idx) => {
                 const isLastAssistant =
                   m.role === "assistant" && idx === messages.length - 1 && !sending;
+                const alreadyPlaced =
+                  Boolean(m.tool_trace?.some((t) => t.tool === "place_order" && t.ok)) ||
+                  /order (has been |is )?(confirmed and )?placed|🎉\s*order confirmed/i.test(
+                    m.content
+                  );
                 const asksConfirm =
                   isLastAssistant &&
+                  !alreadyPlaced &&
                   (m.tool_trace?.some((t) => t.tool === "preview_order" && t.ok) ||
-                    /would you like me to (go ahead|place)|confirm.*order|order place kar/i.test(
+                    /would you like me to (go ahead|place)|shall i place this order|confirm (and )?place|order place kar/i.test(
                       m.content
                     ));
                 const needsHighValueReconfirm =
@@ -608,7 +617,12 @@ export default function HomePage() {
                               /ord_[A-Z0-9]+/i.test(t.result_summary)
                           );
                         const match = orderTrace?.result_summary.match(/ord_[A-Z0-9]+/i);
-                        return match ? <InChatOrderTracker orderId={match[0].toUpperCase()} /> : null;
+                        const normalizedOrderId = match
+                          ? `ord_${match[0].slice(4).toUpperCase()}`
+                          : null;
+                        return normalizedOrderId ? (
+                          <InChatOrderTracker orderId={normalizedOrderId} />
+                        ) : null;
                       })()}
 
                       {m.role === "assistant" && m.tool_trace && m.tool_trace.length > 0 && (
@@ -670,6 +684,7 @@ export default function HomePage() {
               type="button"
               onClick={toggleVoiceInput}
               title="Voice ordering (speech-to-text)"
+              aria-label={listening ? "Stop voice input" : "Start voice input"}
               className={`h-10 w-10 rounded-xl flex items-center justify-center border shrink-0 transition ${
                 listening
                   ? "bg-red-500 border-red-500 text-white animate-pulse"

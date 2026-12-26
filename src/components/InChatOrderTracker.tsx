@@ -151,7 +151,7 @@ export function InChatOrderTracker({ orderId }: { orderId: string }) {
           disabled={cancelling}
           className="rounded-lg border border-red-200 text-red-600 hover:bg-red-50 px-2.5 py-1 text-[10px] font-semibold transition disabled:opacity-50"
         >
-          {cancelling ? "Cancelling..." : "Cancel order"}
+          {cancelling ? "Cancelling..." : "Cancel Order"}
         </button>
       )}
     </div>
