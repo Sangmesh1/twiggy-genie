@@ -52,8 +52,8 @@ function estimateCostUsd(model: string, inputTokens: number, outputTokens: numbe
   if (m.includes("gemini-3") || m.includes("gemini-2.5-flash") || m.includes("gemini-2.0-flash")) {
     return (inputTokens / 1_000_000) * 0.15 + (outputTokens / 1_000_000) * 0.6;
   }
-  if (m.includes("llama-3.3-70b") || m.includes("groq")) {
-    return (inputTokens / 1_000_000) * 0.59 + (outputTokens / 1_000_000) * 0.79;
+  if (m.includes("gpt-oss") || m.includes("qwen") || m.includes("llama-3.3-70b") || m.includes("groq")) {
+    return (inputTokens / 1_000_000) * 0.15 + (outputTokens / 1_000_000) * 0.6;
   }
   return (inputTokens / 1_000_000) * 0.3 + (outputTokens / 1_000_000) * 0.8;
 }
@@ -379,7 +379,7 @@ export async function generateWithTools(
         callOpenAiCompatible(
           "https://api.groq.com/openai/v1",
           process.env.GROQ_API_KEY!,
-          process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
+          process.env.GROQ_MODEL || "openai/gpt-oss-120b",
           "groq",
           messages,
           tools
