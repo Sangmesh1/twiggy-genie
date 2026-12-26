@@ -1,5 +1,5 @@
 import { query, queryOne } from "../db";
-import { calculateDeliveryEta, calculateDeliveryFee, getCityCoords } from "../geo";
+import { calculateDeliveryEta, calculateDeliveryFee, getCityCoords, normalizeCity } from "../geo";
 import { checkAllergenSafety, isDishAllowedForDiet } from "../guardrails";
 import { sanitizeUntrustedText } from "../sanitizer";
 import type { Dish, Restaurant, UserProfile } from "../types";
@@ -62,7 +62,7 @@ export async function searchRestaurants(
   applied_filters: Record<string, unknown>;
   injection_alerts: number;
 }> {
-  const city = (params.city ?? user.city ?? "Bengaluru").trim();
+  const city = normalizeCity(params.city ?? user.city ?? "Bengaluru");
   const limit = Math.min(30, Math.max(1, params.limit ?? 10));
 
   const userCoords =

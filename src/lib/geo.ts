@@ -15,12 +15,31 @@ const EARTH_RADIUS_KM = 6371;
 const AVG_CITY_SPEED_MIN_PER_KM = 3.2; // ~18.7 km/h realistic urban delivery speed
 const PICKUP_BUFFER_MINUTES = 4;
 
+const CITY_ALIASES: Record<string, string> = {
+  bangalore: "Bengaluru",
+  bengaluru: "Bengaluru",
+  blr: "Bengaluru",
+  bombay: "Mumbai",
+  mumbai: "Mumbai",
+  "new delhi": "Delhi",
+  delhi: "Delhi",
+  ncr: "Delhi",
+  madras: "Chennai",
+  chennai: "Chennai",
+  hyd: "Hyderabad",
+  hyderabad: "Hyderabad",
+  pune: "Pune",
+  poona: "Pune",
+};
+
+export function normalizeCity(city: string): string {
+  const cleaned = city.trim();
+  return CITY_ALIASES[cleaned.toLowerCase()] ?? cleaned;
+}
+
 export function getCityCoords(city: string): { lat: number; lng: number } {
-  const normalized = city.trim().toLowerCase();
-  for (const [name, coords] of Object.entries(CITY_COORDS)) {
-    if (name.toLowerCase() === normalized) return coords;
-  }
-  return CITY_COORDS.Bengaluru;
+  const canonical = normalizeCity(city);
+  return CITY_COORDS[canonical] ?? CITY_COORDS.Bengaluru;
 }
 
 function toRadians(deg: number): number {

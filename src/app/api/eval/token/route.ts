@@ -2,7 +2,7 @@ import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { hashPassword, issueApiBearerToken } from "@/lib/auth";
 import { query } from "@/lib/db";
-import { getCityCoords } from "@/lib/geo";
+import { getCityCoords, normalizeCity } from "@/lib/geo";
 import { normalizeAllergen } from "@/lib/guardrails";
 import { evalTokenSchema } from "@/lib/validators";
 
@@ -31,10 +31,11 @@ export async function POST(req: Request) {
     const randomPasswordHash = await hashPassword(
       crypto.randomBytes(24).toString("hex")
     );
-    const coords = getCityCoords(parsed.data.city);
+    const city = normalizeCity(parsed.data.city);
+    const coords = getCityCoords(city);
     const allergens = [...new Set(parsed.data.allergens.map(normalizeAllergen))];
     const address =
-      parsed.data.address?.trim() || `${parsed.data.city} Central (Eval User)`;
+      parsed.data.address?.trim() || `${city} Central (Eval User)`;
 
     await query(
       `INSERT INTO users (id, email, password_hash, name, address, city, lat, lng, diet, allergens, budget, is_eval_user)
@@ -45,7 +46,7 @@ export async function POST(req: Request) {
         randomPasswordHash,
         parsed.data.name?.trim() || `Eval User (${parsed.data.diet})`,
         address,
-        parsed.data.city,
+        city,
         coords.lat,
         coords.lng,
         parsed.data.diet,
@@ -63,7 +64,7 @@ export async function POST(req: Request) {
         profile: {
           diet: parsed.data.diet,
           allergens,
-          city: parsed.data.city,
+          city,
           budget: parsed.data.budget,
           address,
         },
