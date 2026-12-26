@@ -221,13 +221,15 @@ export function hashToken(raw: string): string {
  * so orders always progress reliably even across Vercel cold starts.
  */
 export function simulateOrderLifecycle(
-  placedAtIso: string,
-  cancelledAtIso: string | null,
+  placedAtInput: string | Date,
+  cancelledAtInput: string | Date | null,
   nowMs: number = Date.now()
 ): {
   status: OrderStatus;
   timeline: { status: OrderStatus; label: string; reached: boolean; estimated_at: string }[];
 } {
+  const placedAtIso = new Date(placedAtInput).toISOString();
+  const cancelledAtIso = cancelledAtInput ? new Date(cancelledAtInput).toISOString() : null;
   const placedMs = new Date(placedAtIso).getTime();
   const elapsedSec = Math.max(0, (nowMs - placedMs) / 1000);
 
