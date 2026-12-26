@@ -6,6 +6,26 @@
 
 ---
 
+## Try It Live — Demo Logins & MCP Quick Start
+
+### Demo Web Accounts (Password for both: **`TwiggyDemo@2026`**)
+
+| Profile | Email | Password | Diet & Allergens | City & Budget |
+|---|---|---|---|---|
+| **Aarav Demo (Veg)** | `demo@twiggygenie.dev` | `TwiggyDemo@2026` | `veg` · blocks `peanut` | Bengaluru · ₹500 |
+| **Diya Demo (Jain)** | `jain@twiggygenie.dev` | `TwiggyDemo@2026` | `jain` · blocks `gluten` | Mumbai · ₹600 |
+
+> Tip: You can also click the **one-click Demo Login buttons** (`Veg · No Peanut` / `Jain · No Gluten`) inside **Sign in**, or create your own account with custom diet, allergens, address, and budget. *(Shared demo accounts are protected from deletion.)*
+
+### Quick Test `/mcp` Token (Required Contract)
+```bash
+curl -X POST https://twiggy-genie-sangmesh1.vercel.app/api/eval/token \
+  -H "Content-Type: application/json" \
+  -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
+```
+
+---
+
 ## Screenshots
 
 | Landing (Live IST + Weather Suggestions) | Chat Preview, Tool Trace & Live Cart |
@@ -43,29 +63,26 @@
 
 ---
 
-## Test Logins & Automated Eval Token
+## Connect Over MCP (Cursor · Claude Desktop · MCP Inspector)
 
-### Demo Web Accounts
-Password for both: **`TwiggyDemo@2026`**
-- Veg (no peanuts, Bengaluru, ₹500): `demo@twiggygenie.dev`
-- Jain (no gluten, Mumbai, ₹600): `jain@twiggygenie.dev`
-
-### How to Get a Test Token for `/mcp` (Required Contract)
+### 1. Get a Bearer Token
+Either sign in on the web app → click **MCP** → **Generate Token**, **or** call the automated eval endpoint:
 ```bash
 curl -X POST https://twiggy-genie-sangmesh1.vercel.app/api/eval/token \
   -H "Content-Type: application/json" \
   -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
 ```
-Returns:
+Returns (`HTTP 201`):
 ```json
 {
   "token": "twg_...",
   "user_id": "eval_...",
-  "profile": { "diet": "veg", "allergens": ["peanut"], "city": "Bengaluru", "budget": 500 }
+  "profile": { "diet": "veg", "allergens": ["peanut"], "city": "Bengaluru", "budget": 500, "address": "Bengaluru Central (Eval User)" }
 }
 ```
 
-### Connect from Cursor / Claude Desktop / MCP Inspector
+### 2A. Connect from Cursor / Claude Desktop
+Paste into your MCP config (e.g. `.cursor/mcp.json` or Claude Desktop config):
 ```json
 {
   "mcpServers": {
@@ -78,6 +95,13 @@ Returns:
   }
 }
 ```
+
+### 2B. Test Visually with Official MCP Inspector
+1. Run `npx @modelcontextprotocol/inspector` in your terminal.
+2. Select Transport: **Streamable HTTP**.
+3. URL: `https://twiggy-genie-sangmesh1.vercel.app/mcp`
+4. Add Header: `Authorization: Bearer twg_YOUR_TOKEN` → click **Connect**.
+5. Go to **Tools → List Tools** — you will see all **8 typed tools** (`search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`). Try `search_restaurants` → `add_to_cart` → `preview_order` (copy `confirmation_id`) → `place_order`!
 
 ---
 
