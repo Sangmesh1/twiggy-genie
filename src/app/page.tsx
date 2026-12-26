@@ -219,6 +219,10 @@ export default function HomePage() {
       setListening(false);
       if (e?.error === "not-allowed") {
         showVoiceNotice("Microphone permission denied — allow mic access to use voice ordering.");
+      } else if (e?.error === "network") {
+        showVoiceNotice(
+          "Voice input isn't supported in Brave (privacy shield blocks Google speech API). Please try Chrome or Edge, or type below!"
+        );
       } else {
         showVoiceNotice("Couldn't hear that clearly — tap the mic and try again.");
       }

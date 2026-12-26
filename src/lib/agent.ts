@@ -402,6 +402,71 @@ export async function runGenieAgent(
     };
   }
 
+  // Deterministic safeguard #1b: "make it two / three / double it / add one more" on single-item cart
+  // Fast, exact, immune to LLM 429 rate limits, and re-runs preview_order (checking >₹2,000 gate too!).
+  if (initialCart.items.length === 1) {
+    const item = initialCart.items[0];
+    let targetQty: number | null = null;
+    if (/^(make it (two|2)|do kar do|2 kar do|set quantity to 2)[.!?]*$/i.test(trimmedLower)) {
+      targetQty = 2;
+    } else if (/^(make it (three|3)|teen kar do|3 kar do)[.!?]*$/i.test(trimmedLower)) {
+      targetQty = 3;
+    } else if (/^(double it|double kar do)[.!?]*$/i.test(trimmedLower)) {
+      targetQty = Math.min(50, item.quantity * 2);
+    } else if (/^(add one more|one more please|ek aur add karo)[.!?]*$/i.test(trimmedLower)) {
+      targetQty = Math.min(50, item.quantity + 1);
+    }
+
+    if (targetQty !== null) {
+      const t0 = Date.now();
+      const updatedCart = await updateCartItemQuantity(user, item.dish_id, targetQty);
+      const trace1: ToolTraceEntry = {
+        tool: "add_to_cart",
+        args: { dish_id: item.dish_id, quantity: targetQty },
+        result_summary: `Updated ${item.dish_name} quantity ${item.quantity} -> ${targetQty}`,
+        ok: true,
+        duration_ms: Date.now() - t0,
+      };
+      toolTrace.push(trace1);
+      callbacks?.onTrace?.(trace1);
+
+      const t1 = Date.now();
+      const prev = await previewOrder(user);
+      const trace2: ToolTraceEntry = {
+        tool: "preview_order",
+        args: {},
+        result_summary: summarizeToolResult("preview_order", prev as unknown as Record<string, unknown>),
+        ok: prev.ok,
+        duration_ms: Date.now() - t1,
+        ...(prev.ok && prev.requires_high_value_confirmation
+          ? { guardrail_triggered: "HIGH_VALUE_WARNING" }
+          : {}),
+      };
+      toolTrace.push(trace2);
+      callbacks?.onTrace?.(trace2);
+
+      const reply =
+        prev.ok && prev.requires_high_value_confirmation
+          ? `Updated your cart to **${targetQty}x ${item.dish_name}** from **${updatedCart.restaurant_name}** — **Total: ₹${updatedCart.total}** (free delivery ₹499+ applied if eligible).\n\nSince this exceeds **₹${HIGH_VALUE_THRESHOLD_INR}**, please explicitly re-confirm if you want to place this order of **₹${updatedCart.total}**.`
+          : `Updated your cart to **${targetQty}x ${item.dish_name}** from **${updatedCart.restaurant_name}**!\n\n- **Subtotal:** ₹${updatedCart.subtotal}\n- **Delivery Fee:** ₹${updatedCart.delivery_fee}\n- **Total:** **₹${updatedCart.total}**\n- **ETA:** ~${updatedCart.estimated_eta_minutes} mins\n\nShall I go ahead and place this order?`;
+      callbacks?.onText?.(reply);
+      return {
+        reply,
+        tool_trace: toolTrace,
+        metrics: {
+          tool_calls: toolTrace.length,
+          latency_ms: Date.now() - started,
+          input_tokens: 0,
+          output_tokens: 0,
+          estimated_cost_usd: 0,
+          provider: "deterministic-policy",
+          model: "cart-qty-update",
+        },
+        degraded: false,
+      };
+    }
+  }
+
   // Deterministic safeguard #2: "sirf 1 / 1 hi order karna" sets single-item cart qty to 1
   if (
     initialCart.items.length === 1 &&
